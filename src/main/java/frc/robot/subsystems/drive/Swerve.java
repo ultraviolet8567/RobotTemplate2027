@@ -1,0 +1,102 @@
+package frc.robot.subsystems.drive;
+
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.command2.SubsystemBase;
+import frc.robot.Constants.DriveConstants;
+import frc.robot.Constants.SwerveModuleConstants;
+import frc.robot.subsystems.drive.SwerveModule.SwerveModule;
+import frc.robot.subsystems.drive.SwerveModule.SwerveModuleIO;
+import org.littletonrobotics.junction.Logger;
+
+public class Swerve extends SubsystemBase {
+    private final SwerveModule moduleFL, moduleBL, moduleFR, moduleBR;
+
+    public Swerve(
+            SwerveModuleIO moduleFL,
+            SwerveModuleIO moduleFR,
+            SwerveModuleIO moduleBL,
+            SwerveModuleIO moduleBR) {
+        System.out.println("[Init] Creating Swerve");
+
+        this.moduleFL = new SwerveModule(moduleFL);
+        this.moduleBL = new SwerveModule(moduleBL);
+        this.moduleFR = new SwerveModule(moduleFR);
+        this.moduleBR = new SwerveModule(moduleBR);
+    }
+
+    @Override
+    public void periodic() {
+        Logger.recordOutput(getName() + "/CurrentState", getStates());
+    }
+
+    public void setStates(SwerveModuleVelocity[] moduleStates) {
+        SwerveDriveKinematics.desaturateWheelSpeeds(moduleStates, SwerveModuleConstants.kMaxSpeed);
+        moduleFL.setState(moduleStates[0]);
+        moduleFR.setState(moduleStates[1]);
+        moduleBL.setState(moduleStates[2]);
+        moduleBR.setState(moduleStates[3]);
+
+        Logger.recordOutput(getName() + "/TargetState", moduleStates);
+    }
+
+    public void setStates(ChassisVelocities chassisSpeed) {
+        SwerveModuleVelocity[] moduleStates =
+                DriveConstants.kDriveKinematics.toSwerveModuleVelocitys(chassisSpeed);
+        setStates(moduleStates);
+    }
+
+    public void updatePositions() {
+        moduleFL.updatePosition();
+        moduleFR.updatePosition();
+        moduleBL.updatePosition();
+        moduleBR.updatePosition();
+    }
+
+    public void holdPosition() {
+        moduleFL.holdPosition();
+        moduleFR.holdPosition();
+        moduleBL.holdPosition();
+        moduleBR.holdPosition();
+    }
+
+    public void lockWheels() {
+        setStates(DriveConstants.kLockStates);
+        holdPosition();
+    }
+
+    public void resetEncoders() {
+        moduleFL.resetEncoder();
+        moduleFR.resetEncoder();
+        moduleBL.resetEncoder();
+        moduleBR.resetEncoder();
+    }
+
+    public void stop() {
+        moduleFL.stop();
+        moduleFR.stop();
+        moduleBL.stop();
+        moduleBR.stop();
+    }
+
+    public SwerveModulePosition[] getPositions() {
+        return new SwerveModulePosition[] {
+            moduleFL.getPosition(),
+            moduleBL.getPosition(),
+            moduleBL.getPosition(),
+            moduleBR.getPosition()
+        };
+    }
+
+    public SwerveModuleVelocity[] getStates() {
+        return new SwerveModuleVelocity[] {
+            moduleFL.getState(), moduleFR.getState(), moduleBL.getState(), moduleBR.getState()
+        };
+    }
+
+    public ChassisVelocities getChassisSpeed() {
+        return DriveConstants.kDriveKinematics.toChassisVelocities(getStates());
+    }
+}
