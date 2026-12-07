@@ -29,7 +29,7 @@ public class Swerve extends SubsystemBase {
     }
 
     public void setStates(SwerveModuleVelocity[] moduleStates) {
-        SwerveDriveKinematics.desaturateWheelVelocities(moduleStates, SwerveModuleConstants.kMaxSpeed);
+        moduleStates = SwerveDriveKinematics.desaturateWheelVelocities(moduleStates, SwerveModuleConstants.kMaxSpeed);
         moduleFL.setState(moduleStates[0]);
         moduleFR.setState(moduleStates[1]);
         moduleBL.setState(moduleStates[2]);
@@ -78,23 +78,17 @@ public class Swerve extends SubsystemBase {
 
     public SwerveModulePosition[] getPositions() {
         return new SwerveModulePosition[] {
-            moduleFL.getModulePosition(),
-            moduleBL.getModulePosition(),
-            moduleBL.getModulePosition(),
-            moduleBR.getModulePosition()
+            moduleFL.getModulePosition(), moduleFR.getModulePosition(), moduleBL.getModulePosition(), moduleBR.getModulePosition()
         };
     }
 
     public SwerveModuleVelocity[] getStates() {
         return new SwerveModuleVelocity[] {
-            moduleFL.getModuleVelocity(),
-            moduleFR.getModuleVelocity(),
-            moduleBL.getModuleVelocity(),
-            moduleBR.getModuleVelocity()
+            moduleFL.getModuleVelocity(), moduleFR.getModuleVelocity(), moduleBL.getModuleVelocity(), moduleBR.getModuleVelocity()
         };
     }
 
-    public ChassisVelocities getChassisSpeed() {
+    public ChassisVelocities getChassisVelocities() {
         return DriveConstants.kDriveKinematics.toChassisVelocities(getStates());
     }
 }

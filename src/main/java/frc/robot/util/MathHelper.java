@@ -66,6 +66,6 @@ public class MathHelper {
     }
 
     public static boolean atAngle(Rotation2d value, Rotation2d target, Angle tolerance) {
-        return minDist360(value, target).getMeasure().compareTo(tolerance) < 0;
+        return abs(minDist360(value, target).getMeasure()).compareTo(tolerance) < 0;
     }
 }

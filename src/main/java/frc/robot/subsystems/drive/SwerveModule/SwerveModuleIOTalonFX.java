@@ -33,7 +33,6 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
     private final TalonFX driveMotor, turnMotor;
     private final TalonFXConfiguration driveConfig, turnConfig;
     private final CANcoder absoluteEncoder;
-    private final double encoderOffset;
     private final SwerveModulePreset preset;
 
     public SwerveModuleIOTalonFX(SwerveModulePreset preset) {
@@ -53,10 +52,7 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
                         .withSupplyCurrentLimitEnable(true));
         driveConfig.withMotorOutput(
                 new MotorOutputConfigs()
-                        .withInverted(
-                                preset.driveInverted
-                                        ? InvertedValue.CounterClockwise_Positive
-                                        : InvertedValue.Clockwise_Positive)
+                        .withInverted(preset.driveInverted ? InvertedValue.CounterClockwise_Positive : InvertedValue.Clockwise_Positive)
                         .withNeutralMode(NeutralModeValue.Brake));
         driveConfig.withFeedback(new FeedbackConfigs().withSensorToMechanismRatio(preset.driveRatio));
         driveConfig.withSlot0(
@@ -79,10 +75,7 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
                         .withSupplyCurrentLimitEnable(true));
         turnConfig.withMotorOutput(
                 new MotorOutputConfigs()
-                        .withInverted(
-                                preset.turnInverted
-                                        ? InvertedValue.CounterClockwise_Positive
-                                        : InvertedValue.Clockwise_Positive)
+                        .withInverted(preset.turnInverted ? InvertedValue.CounterClockwise_Positive : InvertedValue.Clockwise_Positive)
                         .withNeutralMode(NeutralModeValue.Brake));
         turnConfig.withFeedback(new FeedbackConfigs().withSensorToMechanismRatio(preset.turnRatio));
         turnConfig.withClosedLoopGeneral(new ClosedLoopGeneralConfigs().withContinuousWrap(true));
@@ -93,30 +86,41 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
                         .withKD(SwerveModuleConstants.kTalonFXGains.turn().D()));
 
         absoluteEncoder = new CANcoder(preset.encoderPort, CANConstants.kCANBus);
-        encoderOffset = preset.encoderOffset;
-        turnMotor.setPosition(getAbsoluteRotation().getRotations());
 
         driveMotor.getConfigurator().apply(driveConfig);
         turnMotor.getConfigurator().apply(turnConfig);
+
+        resetEncoder();
+    }
+
+    public String getName() {
+        return preset.name + "TalonFX";
     }
 
     public void setRotation(Rotation2d rotation) {
-        turnMotor.setControl(new PositionVoltage(rotation.getRotations()));
+        turnMotor.setControl(new PositionVoltage(rotation.getRotations()).withSlot(0));
     }
 
     public void setVelocity(LinearVelocity velocity) {
-        AngularVelocity angular =
-                RotationsPerSecond.of(velocity.in(MetersPerSecond) / preset.distancePerRotation.in(Meters));
-        driveMotor.setControl(new VelocityVoltage(angular));
+        AngularVelocity angular = RotationsPerSecond.of(velocity.in(MetersPerSecond) / preset.distancePerRotation.in(Meters));
+        driveMotor.setControl(new VelocityVoltage(angular).withSlot(0));
     }
 
     public void setPosition(Distance position) {
         Angle angle = Rotations.of(position.in(Meters) / preset.distancePerRotation.in(Meters));
-        driveMotor.setControl(new PositionVoltage(angle));
+        driveMotor.setControl(new PositionVoltage(angle).withSlot(1));
+    }
+
+    public void stopDrive() {
+        driveMotor.stopMotor();
+    }
+
+    public void stopTurn() {
+        turnMotor.stopMotor();
     }
 
     public void resetEncoder() {
-        turnMotor.setPosition(getAbsoluteRotation().getRotations());
+        turnMotor.setPosition(getAbsoluteRotation().getMeasure());
     }
 
     public Rotation2d getRotation() {
@@ -125,8 +129,7 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
 
     public Rotation2d getAbsoluteRotation() {
         double angle = absoluteEncoder.getAbsolutePosition().getValueAsDouble();
-        angle = Units.rotationsToRadians(angle);
-        angle += encoderOffset;
+        angle = Units.rotationsToRadians(angle) + preset.encoderOffset;
 
         return new Rotation2d(MathUtil.inputModulus(angle, -Math.PI, Math.PI));
     }

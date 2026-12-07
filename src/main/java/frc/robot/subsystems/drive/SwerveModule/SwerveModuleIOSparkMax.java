@@ -19,28 +19,24 @@ import com.revrobotics.spark.config.SparkMaxConfig;
 import frc.robot.Constants.CANConstants;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.util.Data.SwerveModulePreset;
+import org.littletonrobotics.junction.Logger;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.util.Units;
-import org.wpilib.system.RobotController;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.LinearVelocity;
 
 public class SwerveModuleIOSparkMax implements SwerveModuleIO {
-    public final String name;
     private final SparkMax driveMotor, turnMotor;
     private final SparkMaxConfig driveConfig, turnConfig;
     private final RelativeEncoder driveEncoder, turnEncoder;
     private final SparkClosedLoopController driveControl, turnControl;
-    private final double encoderOffset;
     private final SwerveModulePreset preset;
 
     public SwerveModuleIOSparkMax(SwerveModulePreset preset) {
         this.preset = preset;
-
-        name = preset.name;
 
         driveMotor = new SparkMax(CANConstants.kCANPort, preset.drivePort, MotorType.kBrushless);
         turnMotor = new SparkMax(CANConstants.kCANPort, preset.turnPort, MotorType.kBrushless);
@@ -85,14 +81,17 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
         // turnConfig.encoder.positionConversionFactor(preset.turnRot2Rads());
         // turnConfig.encoder.velocityConversionFactor(preset.turnRPM2RadsPerSec());
 
-        encoderOffset = preset.encoderOffset;
-        turnEncoder.setPosition(getAbsoluteRotation().getRotations());
-
         driveMotor.configure(driveConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
         turnMotor.configure(turnConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
         driveControl = driveMotor.getClosedLoopController();
         turnControl = turnMotor.getClosedLoopController();
+
+        resetEncoder();
+    }
+
+    public String getName() {
+        return preset.name + "SparkMax";
     }
 
     public void setRotation(Rotation2d rotation) {
@@ -100,12 +99,13 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     }
 
     public void setVelocity(LinearVelocity velocity) {
-        driveControl.setSetpoint(
-                velocity.in(MetersPerSecond) * preset.driveRatio, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
+        AngularVelocity angular = RotationsPerSecond.of(velocity.in(MetersPerSecond) / preset.distancePerRotation.in(Meters));
+        driveControl.setSetpoint(angular.in(RotationsPerMinute) * preset.driveRatio, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
     }
 
     public void setPosition(Distance position) {
-        driveControl.setSetpoint(position.in(Meters) * preset.driveRatio, ControlType.kPosition, ClosedLoopSlot.kSlot1);
+        Angle angle = Rotations.of(position.in(Meters) / preset.distancePerRotation.in(Meters));
+        driveControl.setSetpoint(angle.in(Rotations) * preset.driveRatio, ControlType.kPosition, ClosedLoopSlot.kSlot1);
     }
 
     public void stopDrive() {
@@ -117,11 +117,7 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     }
 
     public void resetEncoder() {
-        turnEncoder.setPosition(getAbsoluteRotation().getRotations() / preset.turnRatio);
-    }
-
-    public String getName() {
-        return name;
+        turnEncoder.setPosition(getAbsoluteRotation().getRotations() * preset.turnRatio);
     }
 
     public Rotation2d getRotation() {
@@ -129,17 +125,17 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     }
 
     public Rotation2d getAbsoluteRotation() {
-        double angle = turnMotor.getAnalog().getVoltage().get() / RobotController.getVoltage3V3();
+        double angle = turnMotor.getAnalog().getVoltage().get() / 3.3;
+        Logger.recordOutput("Swerve/Modules/" + getName() + "/EncoderVoltage", turnMotor.getAnalog().getVoltage().get());
         angle = Units.rotationsToRadians(angle);
-        angle += encoderOffset;
+        angle += preset.encoderOffset;
 
         return new Rotation2d(MathUtil.inputModulus(angle, -Math.PI, Math.PI));
     }
 
     public LinearVelocity getVelocity() {
         AngularVelocity velocity = RotationsPerMinute.of(driveEncoder.getVelocity().get());
-        return MetersPerSecond.of(
-                velocity.in(RotationsPerSecond) * preset.distancePerRotation.in(Meters) / preset.driveRatio);
+        return MetersPerSecond.of(velocity.in(RotationsPerSecond) * preset.distancePerRotation.in(Meters) / preset.driveRatio);
     }
 
     public Distance getPosition() {

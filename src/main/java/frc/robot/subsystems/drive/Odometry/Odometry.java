@@ -16,7 +16,7 @@ public class Odometry extends SubsystemBase {
 
     @Override
     public void periodic() {
-        Logger.recordOutput(getName() + "/Pose", getHeading());
+        Logger.recordOutput(getName() + "/Pose", getPose());
         io.periodic();
     }
 

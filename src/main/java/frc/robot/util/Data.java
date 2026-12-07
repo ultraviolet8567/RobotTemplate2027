@@ -41,7 +41,7 @@ public class Data {
             this.encoderPort = encoderPort;
             this.encoderOffset = encoderOffset;
 
-            this.distancePerRotation = wheelDiameter.times(driveRatio * Math.PI);
+            this.distancePerRotation = wheelDiameter.times(Math.PI);
         }
     }
 }

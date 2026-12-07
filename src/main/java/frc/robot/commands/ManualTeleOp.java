@@ -1,6 +1,6 @@
 package frc.robot.commands;
 
-import static org.wpilib.units.Units.Radian;
+import static org.wpilib.units.Units.Radians;
 
 import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.FieldConstants;
@@ -38,7 +38,7 @@ public class ManualTeleOp extends Command {
         this.swerve = swerve;
         this.odometry = odometry;
         this.controller = controller;
-        
+
         this.driveSpeed = driveSpeed;
         this.turnSpeed = turnSpeed;
 
@@ -63,15 +63,16 @@ public class ManualTeleOp extends Command {
         AngularVelocity turn = turnSpeed.get();
         Rotation2d heading = odometry.getHeading();
 
-        if (driveControl.getNorm() < OIConstants.kDeadband) driveControl.times(0);
-        if (turnControl.getNorm() < OIConstants.kDeadband) turnControl.times(0);
+        if (driveControl.getNorm() < OIConstants.kDeadband) driveControl = Translation2d.ZERO;
+        if (turnControl.getNorm() < OIConstants.kDeadband) turnControl = Translation2d.ZERO;
 
         double turnVel = turnControl.getY();
-        Rotation2d error = MathHelper.minDist360(odometry.getHeading(), turnControl.getAngle().get());
 
-        if (leftBumper.get()) {
+        if (leftBumper.get() && turnControl.getAngle().isPresent()) {
             turnVel = 0;
-            if (Math.abs(error.getRadians()) > DriveConstants.kAllowedTurnError.abs(Radian)) {
+
+            Rotation2d error = MathHelper.minDist360(heading, turnControl.getAngle().get());
+            if (Math.abs(error.getRadians()) > DriveConstants.kAllowedTurnError.abs(Radians)) {
                 double strength = turnControl.getNorm();
                 turnVel = pidController.calculate(error.getRadians(), 0) * strength;
 
@@ -89,18 +90,15 @@ public class ManualTeleOp extends Command {
             return;
         }
 
-        if (driveControl.getNorm() == 0
-                && turnControl.getNorm() == 0
-                && odometry.getAcceleration().getAccel().compareTo(DriveConstants.kMaximumLockAcceleration) < 0) {
+        if (driveControl.getNorm() == 0 && turnControl.getNorm() == 0 && swerve.getChassisVelocities().equals(new ChassisVelocities())) {
             swerve.holdPosition();
             return;
         }
         swerve.updatePositions();
 
         ChassisVelocities chassisSpeed =
-                new ChassisVelocities(
-                        drive.times(driveControl.getX()), drive.times(driveControl.getY()), turn.times(turnVel));
-        if (FieldConstants.fieldOriented) chassisSpeed.toRobotRelative(heading);
+                new ChassisVelocities(drive.times(driveControl.getX()), drive.times(driveControl.getY()), turn.times(turnVel));
+        if (FieldConstants.fieldOriented) chassisSpeed = chassisSpeed.toRobotRelative(heading);
         swerve.setStates(chassisSpeed);
     }
 

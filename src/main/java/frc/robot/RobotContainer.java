@@ -21,31 +21,17 @@ public class RobotContainer {
     private final Odometry odometry;
     private final Autos autos;
 
-    private static final CommandXboxController driver =
-            new CommandXboxController(Constants.OIConstants.kDriverControllerPort);
-    private static final CommandXboxController operator =
-            new CommandXboxController(Constants.OIConstants.kOperatorControllerPort);
+    private static final CommandXboxController driver = new CommandXboxController(Constants.OIConstants.kDriverControllerPort);
+    private static final CommandXboxController operator = new CommandXboxController(Constants.OIConstants.kOperatorControllerPort);
 
     public RobotContainer() {
         if (RobotBase.isSimulation()) {
             swerve =
                     new Swerve(
-                            new SwerveModuleIOSim(
-                                    DriveConstants.kModuleFL,
-                                    SwerveModuleConstants.kPresetNEO,
-                                    SwerveModuleConstants.kPresetNEO),
-                            new SwerveModuleIOSim(
-                                    DriveConstants.kModuleFR,
-                                    SwerveModuleConstants.kPresetNEO,
-                                    SwerveModuleConstants.kPresetNEO),
-                            new SwerveModuleIOSim(
-                                    DriveConstants.kModuleBL,
-                                    SwerveModuleConstants.kPresetNEO,
-                                    SwerveModuleConstants.kPresetNEO),
-                            new SwerveModuleIOSim(
-                                    DriveConstants.kModuleBR,
-                                    SwerveModuleConstants.kPresetNEO,
-                                    SwerveModuleConstants.kPresetNEO));
+                            new SwerveModuleIOSim(DriveConstants.kModuleFL, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO),
+                            new SwerveModuleIOSim(DriveConstants.kModuleFR, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO),
+                            new SwerveModuleIOSim(DriveConstants.kModuleBL, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO),
+                            new SwerveModuleIOSim(DriveConstants.kModuleBR, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO));
         } else {
             swerve =
                     new Swerve(
@@ -70,14 +56,8 @@ public class RobotContainer {
                         swerve,
                         odometry,
                         driver,
-                        () ->
-                                driver.rightBumper().getAsBoolean()
-                                        ? DriveConstants.kDriveSlowSpeed
-                                        : DriveConstants.kDriveSpeed,
-                        () ->
-                                driver.rightBumper().getAsBoolean()
-                                        ? DriveConstants.kTurnSlowSpeed
-                                        : DriveConstants.kTurnSpeed));
+                        () -> driver.rightBumper().getAsBoolean() ? DriveConstants.kDriveSlowSpeed : DriveConstants.kDriveSpeed,
+                        () -> driver.rightBumper().getAsBoolean() ? DriveConstants.kTurnSlowSpeed : DriveConstants.kTurnSpeed));
         driver.rightBumper()
                 .whileTrue(new Rumble(driver, RumbleType.LEFT_RUMBLE, OIConstants.kRumbleStrength))
                 .whileTrue(new Rumble(driver, RumbleType.RIGHT_RUMBLE, OIConstants.kRumbleStrength));

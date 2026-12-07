@@ -1,8 +1,7 @@
 package frc.robot.subsystems.drive.SwerveModule;
 
-import static org.wpilib.units.Units.Meter;
+import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.MetersPerSecond;
-import static org.wpilib.units.Units.Radian;
 
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.util.MathHelper;
@@ -17,7 +16,7 @@ import org.wpilib.units.measure.LinearVelocity;
 public class SwerveModule extends SubsystemBase {
     private final SwerveModuleIO io;
 
-    private Distance targetPosition = Meter.zero();
+    private Distance targetPosition = Meters.zero();
 
     public SwerveModule(SwerveModuleIO io) {
         System.out.println("[Init] Creating " + io.getName());
@@ -27,8 +26,7 @@ public class SwerveModule extends SubsystemBase {
 
     @Override
     public void periodic() {
-        if (Math.abs(MathHelper.minDist180(getRotation(), getAbsoluteRotation()).getRadians())
-                > SwerveModuleConstants.kAllowedTurnError.in(Radian)) {
+        if (MathHelper.atAngle(getRotation(), getAbsoluteRotation(), SwerveModuleConstants.kAllowedTurnError)) {
             resetEncoder();
         }
 
@@ -68,9 +66,7 @@ public class SwerveModule extends SubsystemBase {
         if (error.compareTo(SwerveModuleConstants.kPositionResetOffset) > 0) {
             updatePosition();
         } else if (error.compareTo(SwerveModuleConstants.kAllowedPositionError) > 0) {
-            targetPosition =
-                    MathHelper.moveToward(
-                            targetPosition, io.getPosition(), SwerveModuleConstants.kPositionCorrectionRate);
+            targetPosition = MathHelper.moveToward(targetPosition, io.getPosition(), SwerveModuleConstants.kPositionCorrectionRate);
         }
         setPosition(targetPosition);
     }
@@ -85,7 +81,7 @@ public class SwerveModule extends SubsystemBase {
     }
 
     public void setState(SwerveModuleVelocity state) {
-        state.optimize(getRotation());
+        state = state.optimize(getRotation()).cosineScale(getRotation());
         setVelocity(MetersPerSecond.of(state.velocity));
         setRotation(state.angle);
     }

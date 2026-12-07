@@ -1,12 +1,12 @@
 package frc.robot;
 
 import static org.wpilib.units.Units.Inches;
-import static org.wpilib.units.Units.Kilogram;
 import static org.wpilib.units.Units.KilogramSquareMeters;
-import static org.wpilib.units.Units.Meter;
+import static org.wpilib.units.Units.Kilograms;
+import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.MetersPerSecond;
 import static org.wpilib.units.Units.MetersPerSecondPerSecond;
-import static org.wpilib.units.Units.Radian;
+import static org.wpilib.units.Units.Radians;
 import static org.wpilib.units.Units.RadiansPerSecond;
 
 import com.ctre.phoenix6.CANBus;
@@ -74,7 +74,7 @@ public class Constants {
         public static final AngularVelocity kTurnSpeed = RadiansPerSecond.of(3 * Math.PI);
         public static final AngularVelocity kTurnSlowSpeed = RadiansPerSecond.of(1 * Math.PI);
 
-        public static final Angle kAllowedTurnError = Radian.of(0.1);
+        public static final Angle kAllowedTurnError = Radians.of(0.1);
 
         public static final LinearAcceleration kMaximumLockAcceleration = MetersPerSecondPerSecond.of(0.01);
 
@@ -137,7 +137,7 @@ public class Constants {
                         3,
                         0.048 + 0.412);
 
-        public static final Mass kRobotMass = Kilogram.of(50);
+        public static final Mass kRobotMass = Kilograms.of(50);
         public static final MomentOfInertia kRobotMOI = KilogramSquareMeters.of(1.29);
 
         public static final SwerveModuleVelocity[] kLockStates =
@@ -155,17 +155,17 @@ public class Constants {
         public static final LinearVelocity kMaxSpeed = MetersPerSecond.of(12);
         public static final LinearVelocity kAllowedDriveError = MetersPerSecond.of(0.01);
 
-        public static final Distance kAllowedPositionError = Meter.of(0.005);
-        public static final Distance kPositionResetOffset = Meter.of(0.05);
-        public static final Distance kPositionCorrectionRate = Meter.of(0.0001);
+        public static final Distance kAllowedPositionError = Meters.of(0.005);
+        public static final Distance kPositionResetOffset = Meters.of(0.05);
+        public static final Distance kPositionCorrectionRate = Meters.of(0.0001);
 
-        public static final Angle kAllowedTurnError = Radian.of(0.1);
+        public static final Angle kAllowedTurnError = Radians.of(0.1);
 
         public static final double[] kMK5NDriveGearRatios = {
             1, // Filler
-            32.0 / 225.0,
-            112.0 / 675.0,
-            128.0 / 675.0
+            225.0 / 32.0,
+            675.0 / 112.0,
+            675.0 / 128.0
         };
 
         public static final double[] kMK4NDriveGearRatios = {
@@ -183,15 +183,14 @@ public class Constants {
         public static final MotorPreset kPresetKrakenX60 = new MotorPreset(DCMotor.getKrakenX60(1), 0.005);
         public static final MotorPreset kPresetKrakenX44 = new MotorPreset(DCMotor.getKrakenX44(1), 0.005);
 
-        public static final SwerveModuleGains kSparkMaxGains =
-                new SwerveModuleGains(new Gains(1, 0, 1), new Gains(0.05, 0, 1), 0.2, new Gains(4, 0, 12));
+        public static final SwerveModuleGains kSparkMaxGains = new SwerveModuleGains(new Gains(0, 0, 0), new Gains(0, 0, 0), 0, new Gains(0, 0, 0));
 
         public static final SwerveModuleGains kTalonFXGains =
                 new SwerveModuleGains(new Gains(1, 0, 1), new Gains(0.05, 0, 1), 0.2, new Gains(4, 0, 12));
     }
 
     public static class CANConstants {
-        public static final CANPort kCANPort = CANPort.CAN_S0;
+        public static final CANPort kCANPort = CANPort.CAN_S1;
         public static final CANBus kCANBus = new CANBus(kCANPort);
 
         public static final int kDriveMotorPortFL = 10;

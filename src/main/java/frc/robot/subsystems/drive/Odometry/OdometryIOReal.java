@@ -19,8 +19,7 @@ public class OdometryIOReal implements OdometryIO {
         this.pigeon = new Pigeon2(CANConstants.kPigeonPort, CANConstants.kCANBus);
 
         this.poseEstimator =
-                new SwerveDrivePoseEstimator(
-                        DriveConstants.kDriveKinematics, pigeon.getRotation2d(), swerve.getPositions(), new Pose2d());
+                new SwerveDrivePoseEstimator(DriveConstants.kDriveKinematics, pigeon.getRotation2d(), swerve.getPositions(), new Pose2d());
     }
 
     public void periodic() {
