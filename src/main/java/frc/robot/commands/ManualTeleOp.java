@@ -80,7 +80,8 @@ public class ManualTeleOp extends Command {
             }
         }
 
-        driveControl = new Translation2d(Math.pow(driveControl.getNorm(), 3.0), driveControl.getAngle().get());
+        if (driveControl.getAngle().isPresent())
+            driveControl = new Translation2d(Math.pow(driveControl.getNorm(), 3.0), driveControl.getAngle().get());
 
         drive = MathHelper.clamp(drive, DriveConstants.kDriveMaxSpeed.unaryMinus(), DriveConstants.kDriveMaxSpeed);
         turn = MathHelper.clamp(turn, DriveConstants.kTurnMaxSpeed.unaryMinus(), DriveConstants.kTurnMaxSpeed);

@@ -16,7 +16,7 @@ public class Robot extends LoggedRobot {
     public Robot() {
         robotContainer = new RobotContainer();
 
-        Logger.addDataReceiver(new WPILOGWriter());
+        Logger.addDataReceiver(new WPILOGWriter("/home/systemcore/logs/"));
         Logger.addDataReceiver(new NT4Publisher());
 
         Logger.start();

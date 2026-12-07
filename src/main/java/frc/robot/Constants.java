@@ -183,7 +183,7 @@ public class Constants {
         public static final MotorPreset kPresetKrakenX60 = new MotorPreset(DCMotor.getKrakenX60(1), 0.005);
         public static final MotorPreset kPresetKrakenX44 = new MotorPreset(DCMotor.getKrakenX44(1), 0.005);
 
-        public static final SwerveModuleGains kSparkMaxGains = new SwerveModuleGains(new Gains(0, 0, 0), new Gains(0, 0, 0), 0, new Gains(0, 0, 0));
+        public static final SwerveModuleGains kSparkMaxGains = new SwerveModuleGains(new Gains(0.1, 0, 0), new Gains(0, 0, 0), 0, new Gains(0, 0, 0));
 
         public static final SwerveModuleGains kTalonFXGains =
                 new SwerveModuleGains(new Gains(1, 0, 1), new Gains(0.05, 0, 1), 0.2, new Gains(4, 0, 12));
