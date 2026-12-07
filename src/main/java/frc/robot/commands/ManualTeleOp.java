@@ -38,6 +38,9 @@ public class ManualTeleOp extends Command {
         this.swerve = swerve;
         this.odometry = odometry;
         this.controller = controller;
+        
+        this.driveSpeed = driveSpeed;
+        this.turnSpeed = turnSpeed;
 
         this.leftX = () -> -this.controller.getLeftY();
         this.leftY = () -> -this.controller.getLeftX();
@@ -45,8 +48,6 @@ public class ManualTeleOp extends Command {
         this.rightY = () -> -this.controller.getRightX();
         this.buttonX = () -> this.controller.x().getAsBoolean();
         this.leftBumper = () -> this.controller.leftBumper().getAsBoolean();
-        this.driveSpeed = driveSpeed;
-        this.turnSpeed = turnSpeed;
 
         this.pidController = new PIDController(0.8, 0, 0.05);
 
