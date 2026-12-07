@@ -17,11 +17,11 @@ public class Rumble extends Command {
 
     @Override
     public void initialize() {
-        controller.setRumble(type, strength);
+        controller.getHID().setRumble(type, strength);
     }
 
     @Override
     public void end(boolean interrupted) {
-        controller.setRumble(type, 0);
+        controller.getHID().setRumble(type, 0);
     }
 }

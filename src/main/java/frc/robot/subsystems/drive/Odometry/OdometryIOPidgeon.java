@@ -16,7 +16,10 @@ public class OdometryIOPidgeon implements OdometryIO {
 
     public OdometryIOPidgeon(Swerve swerve) {
         this.swerve = swerve;
-        this.pigeon = new Pigeon2(CAN.kPigeonPort);
+        this.pigeon = new Pigeon2(
+            CAN.kPigeonPort,
+            CAN.kDriveBus
+        );
 
         this.poseEstimator =
                 new SwerveDrivePoseEstimator(

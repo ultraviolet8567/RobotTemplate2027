@@ -14,15 +14,12 @@ public class Robot extends LoggedRobot {
     private final RobotContainer robotContainer;
 
     public Robot() {
-        robotContainer = new RobotContainer();
-    }
-
-    @Override
-    public void robotInit() {
-        Logger.addDataReceiver(new WPILOGWriter("/home/lvuser/logs/"));
+        Logger.addDataReceiver(new WPILOGWriter());
         Logger.addDataReceiver(new NT4Publisher());
 
         Logger.start();
+
+        robotContainer = new RobotContainer();
     }
 
     @Override

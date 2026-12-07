@@ -70,18 +70,16 @@ public class RobotContainer {
                         swerve,
                         odometry,
                         driver,
-                        () ->
-                                driver.getHID().getRightBumperButton()
+                        () -> driver.rightBumper().getAsBoolean()
                                         ? DriveConstants.kDriveSlowSpeed
                                         : DriveConstants.kDriveSpeed,
-                        () ->
-                                driver.getHID().getRightBumperButton()
+                        () -> driver.rightBumper().getAsBoolean()
                                         ? DriveConstants.kTurnSlowSpeed
                                         : DriveConstants.kTurnSpeed));
         driver.rightBumper()
                 .whileTrue(
-                        new Rumble(driver, RumbleType.kRightRumble, OIConstants.kRumbleStrength));
-        driver.start().onTrue(new InstantCommand(() -> odometry.resetHeading()));
+                        new Rumble(driver, RumbleType.RIGHT_RUMBLE, OIConstants.kRumbleStrength));
+        driver.menu().onTrue(new InstantCommand(() -> odometry.resetHeading()));
     }
 
     public static CommandXboxController getDriver() {

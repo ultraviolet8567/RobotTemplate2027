@@ -35,6 +35,9 @@ public class ManualTeleOp extends Command {
         this.swerve = swerve;
         this.odometry = odometry;
         this.controller = controller;
+        
+        this.driveSpeed = driveSpeed;
+        this.turnSpeed = turnSpeed;
 
         this.leftX = () -> -this.controller.getLeftY();
         this.leftY = () -> -this.controller.getLeftX();
@@ -42,8 +45,6 @@ public class ManualTeleOp extends Command {
         this.rightY = () -> -this.controller.getRightX();
         this.buttonX = () -> this.controller.x().getAsBoolean();
         this.leftBumper = () -> this.controller.leftBumper().getAsBoolean();
-        this.driveSpeed = driveSpeed;
-        this.turnSpeed = turnSpeed;
 
         this.inertialBuffer = new Timer();
         this.inertialBuffer.start();
@@ -59,8 +60,10 @@ public class ManualTeleOp extends Command {
         double yVel = leftY.get();
         double xTurn = rightX.get();
         double yTurn = rightY.get();
+
         double drive = driveSpeed.get();
         double turn = turnSpeed.get();
+        
         Rotation2d heading = odometry.getHeading();
 
         if (Math.abs(xVel) < OIConstants.kDeadband) xVel = 0;
@@ -106,13 +109,13 @@ public class ManualTeleOp extends Command {
         }
         swerve.updatePositions();
 
-        ChassisVelocities chassisSpeed;
+        ChassisVelocities chassisSpeed = new ChassisVelocities(
+                            xVel * drive, 
+                            yVel * drive, 
+                            turnVel * turn);
+
         if (FieldConstants.fieldOriented) {
-            chassisSpeed =
-                    ChassisVelocities.fromFieldRelativeSpeeds(
-                            xVel * drive, yVel * drive, turnVel * turn, heading);
-        } else {
-            chassisSpeed = new ChassisVelocities(xVel * drive, yVel * drive, turnVel * turn);
+            chassisSpeed = chassisSpeed.toRobotRelative(heading);
         }
         swerve.setStates(chassisSpeed);
     }

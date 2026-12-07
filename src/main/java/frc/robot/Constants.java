@@ -7,7 +7,8 @@ import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.numbers.*;
 import org.wpilib.math.system.LinearSystem;
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.system.LinearSystemId;
+import com.ctre.phoenix6.CANBus;
+import org.wpilib.math.system.Models;
 import org.wpilib.math.util.Units;
 
 public class Constants {
@@ -85,7 +86,9 @@ public class Constants {
         }
 
         public LinearSystem<N2, N1, N2> getLinearSystem(double gearing) {
-            return LinearSystemId.createDCMotorSystem(motor, momentInertia, gearing);
+            return Models.singleJointedArmFromPhysicalConstants(
+                motor, momentInertia, gearing
+            );
         }
     }
 
@@ -232,6 +235,7 @@ public class Constants {
     }
 
     public static class CAN {
+        public static final CANBus kDriveBus = new CANBus("can_s1");
         public static final int kDriveMotorPortFL = 10;
         public static final int kTurnMotorPortFL = 20;
 
