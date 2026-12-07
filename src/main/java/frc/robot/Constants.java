@@ -1,19 +1,41 @@
 package frc.robot;
 
+import static org.wpilib.units.Units.Inches;
+import static org.wpilib.units.Units.Kilogram;
+import static org.wpilib.units.Units.KilogramSquareMeters;
+import static org.wpilib.units.Units.Meter;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.MetersPerSecondPerSecond;
+import static org.wpilib.units.Units.Radian;
+import static org.wpilib.units.Units.RadiansPerSecond;
+
+import com.ctre.phoenix6.CANBus;
+import frc.robot.util.Data.Gains;
+import frc.robot.util.Data.SwerveModuleGains;
+import frc.robot.util.Data.SwerveModulePreset;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.numbers.*;
-import org.wpilib.math.system.LinearSystem;
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.system.LinearSystemId;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.system.LinearSystem;
+import org.wpilib.math.system.Models;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.LinearAcceleration;
+import org.wpilib.units.measure.LinearVelocity;
+import org.wpilib.units.measure.Mass;
+import org.wpilib.units.measure.MomentOfInertia;
 
 public class Constants {
     public static class FieldConstants {
         public static final boolean fieldOriented = true;
     }
+
+    public static class UnitConstants {}
 
     public static class OIConstants {
         public static final ControllerType controllerTypeDriver = ControllerType.XBOX;
@@ -26,55 +48,6 @@ public class Constants {
         public static final double kRumbleStrength = 0.025;
     }
 
-    public static class SwerveModulePreset {
-        public final String name;
-        public final int drivePort, turnPort, encoderPort;
-        public final double driveRatio, encoderOffset;
-        public final boolean driveInverted, turnInverted;
-
-        public SwerveModulePreset(
-                String name,
-                int drivePort,
-                int turnPort,
-                boolean driveInverted,
-                boolean turnInverted,
-                int encoderPort,
-                double encoderOffset) {
-
-            this.name = name;
-
-            this.drivePort = drivePort;
-            this.turnPort = turnPort;
-
-            this.encoderPort = encoderPort;
-            this.encoderOffset = encoderOffset;
-
-            this.driveRatio = SwerveModuleConstants.kDriveGearRatios[DriveConstants.kGear];
-            this.driveInverted = driveInverted;
-            this.turnInverted = turnInverted;
-        }
-
-        // units: rot -> m
-        public double driveRot2Meters() {
-            return driveRatio * Math.PI * SwerveModuleConstants.kWheelDiameter;
-        }
-
-        // units: rot -> rad
-        public double turnRot2Rads() {
-            return Units.rotationsToRadians(SwerveModuleConstants.kTurnGearRatio);
-        }
-
-        // units: rot/min -> m/s
-        public double driveRPM2MetersPerSec() {
-            return driveRot2Meters() / 60;
-        }
-
-        // units: rot/min -> rad/s
-        public double turnRPM2RadsPerSec() {
-            return turnRot2Rads() / 60;
-        }
-    }
-
     public static class MotorPreset {
         public final DCMotor motor;
         public final double momentInertia;
@@ -85,7 +58,7 @@ public class Constants {
         }
 
         public LinearSystem<N2, N1, N2> getLinearSystem(double gearing) {
-            return LinearSystemId.createDCMotorSystem(motor, momentInertia, gearing);
+            return Models.singleJointedArmFromPhysicalConstants(motor, momentInertia, gearing);
         }
     }
 
@@ -93,38 +66,36 @@ public class Constants {
         public static final int kGear = 1;
         public static final GearboxType kGearbox = GearboxType.MK4N;
 
-        // units: m/s
-        public static final double kDriveMaxSpeed = 5;
-        public static final double kDriveSpeed = 5;
-        public static final double kDriveSlowSpeed = 1.5;
+        public static final LinearVelocity kDriveMaxSpeed = MetersPerSecond.of(5);
+        public static final LinearVelocity kDriveSpeed = MetersPerSecond.of(5);
+        public static final LinearVelocity kDriveSlowSpeed = MetersPerSecond.of(1.5);
 
-        // units: rad/s
-        public static final double kTurnMaxSpeed = 5 * Math.PI;
-        public static final double kTurnSpeed = 3 * Math.PI;
-        public static final double kTurnSlowSpeed = 1 * Math.PI;
+        public static final AngularVelocity kTurnMaxSpeed = RadiansPerSecond.of(5 * Math.PI);
+        public static final AngularVelocity kTurnSpeed = RadiansPerSecond.of(3 * Math.PI);
+        public static final AngularVelocity kTurnSlowSpeed = RadiansPerSecond.of(1 * Math.PI);
 
-        // units: rad
-        public static final double kAllowedTurnError = 0.1;
+        public static final Angle kAllowedTurnError = Radian.of(0.1);
 
-        // units m/s/s
-        public static final double kMaximumLockAcceleration = 0.01;
+        public static final LinearAcceleration kMaximumLockAcceleration = MetersPerSecondPerSecond.of(0.01);
 
-        // units: m
-        public static final double kTrackWidth = Units.inchesToMeters(21.75);
-        public static final double kWheelBase = Units.inchesToMeters(21.75);
+        public static final Distance kTrackWidth = Inches.of(21.75);
+        public static final Distance kWheelBase = Inches.of(21.75);
 
         public static final SwerveDriveKinematics kDriveKinematics =
                 new SwerveDriveKinematics(
-                        new Translation2d(kWheelBase / 2, kTrackWidth / 2), // Front left (+/+)
-                        new Translation2d(kWheelBase / 2, -kTrackWidth / 2), // Front right (+/-)
-                        new Translation2d(-kWheelBase / 2, kTrackWidth / 2), // Back left (-/+)
-                        new Translation2d(-kWheelBase / 2, -kTrackWidth / 2)); // Back right (-/-)
+                        new Translation2d(kWheelBase.div(2), kTrackWidth.div(2)), // Front left (+/+)
+                        new Translation2d(kWheelBase.div(2), kTrackWidth.div(-2)), // Front right (+/-)
+                        new Translation2d(kWheelBase.div(-2), kTrackWidth.div(2)), // Back left (-/+)
+                        new Translation2d(kWheelBase.div(-2), kTrackWidth.div(-2))); // Back right (-/-)
 
         public static final SwerveModulePreset kModuleFL =
                 new SwerveModulePreset(
                         "SwerveModuleFL",
-                        CAN.kDriveMotorPortFL,
-                        CAN.kTurnMotorPortFL,
+                        CANConstants.kDriveMotorPortFL,
+                        CANConstants.kTurnMotorPortFL,
+                        SwerveModuleConstants.kMK4NDriveGearRatios[kGear],
+                        SwerveModuleConstants.kMK4NTurnGearRatio,
+                        SwerveModuleConstants.kWheelDiameter,
                         true,
                         true,
                         0,
@@ -132,8 +103,11 @@ public class Constants {
         public static final SwerveModulePreset kModuleFR =
                 new SwerveModulePreset(
                         "SwerveModuleFR",
-                        CAN.kDriveMotorPortFR,
-                        CAN.kTurnMotorPortFR,
+                        CANConstants.kDriveMotorPortFR,
+                        CANConstants.kTurnMotorPortFR,
+                        SwerveModuleConstants.kMK4NDriveGearRatios[kGear],
+                        SwerveModuleConstants.kMK4NTurnGearRatio,
+                        SwerveModuleConstants.kWheelDiameter,
                         true,
                         true,
                         1,
@@ -141,8 +115,11 @@ public class Constants {
         public static final SwerveModulePreset kModuleBL =
                 new SwerveModulePreset(
                         "SwerveModuleBL",
-                        CAN.kDriveMotorPortBL,
-                        CAN.kTurnMotorPortBL,
+                        CANConstants.kDriveMotorPortBL,
+                        CANConstants.kTurnMotorPortBL,
+                        SwerveModuleConstants.kMK4NDriveGearRatios[kGear],
+                        SwerveModuleConstants.kMK4NTurnGearRatio,
+                        SwerveModuleConstants.kWheelDiameter,
                         false,
                         true,
                         2,
@@ -150,25 +127,18 @@ public class Constants {
         public static final SwerveModulePreset kModuleBR =
                 new SwerveModulePreset(
                         "SwerveModuleBR",
-                        CAN.kDriveMotorPortBR,
-                        CAN.kTurnMotorPortBR,
+                        CANConstants.kDriveMotorPortBR,
+                        CANConstants.kTurnMotorPortBR,
+                        SwerveModuleConstants.kMK4NDriveGearRatios[kGear],
+                        SwerveModuleConstants.kMK4NTurnGearRatio,
+                        SwerveModuleConstants.kWheelDiameter,
                         true,
                         true,
                         3,
                         0.048 + 0.412);
 
-        /*
-         * // units: m/s public static final double kMaxSpeed = 5; // units: rad/s
-         * public static final double kMaxAngularSpeed = 3 * Math.PI;
-         *
-         * // units: m/s/s public static final double kMaxAcceleration = 5; // units:
-         * rad/s/s public static final double kMaxAngularAcceleration = 3 * Math.PI;
-         */
-
-        // units: kg
-        public static final double kRobotMass = 50;
-        // units: kg m^2
-        public static final double kRobotMOI = 1.29;
+        public static final Mass kRobotMass = Kilogram.of(50);
+        public static final MomentOfInertia kRobotMOI = KilogramSquareMeters.of(1.29);
 
         public static final SwerveModuleVelocity[] kLockStates =
                 new SwerveModuleVelocity[] {
@@ -179,59 +149,51 @@ public class Constants {
                 };
     }
 
-    public static record Gains(double P, double I, double D) {}
-
-    public static record SwerveModuleGains(Gains turn, Gains drive, double driveV, Gains lock) {}
-
     public static final class SwerveModuleConstants {
-        // units: m
-        public static final double kWheelDiameter = Units.inchesToMeters(3.75);
-        // units: m/s
-        public static final double kMaxSpeed = 12;
+        public static final Distance kWheelDiameter = Inches.of(3.75);
 
-        // units m/s
-        public static final double kAllowedDriveError = 0.01;
-        // units m
-        public static final double kAllowedPositionError = 0.005;
-        public static final double kPositionResetOffset = 0.05;
-        public static final double kPositionCorrectionRate = 0.0000;
-        // units: rad
-        public static final double kAllowedTurnError = 0.1;
+        public static final LinearVelocity kMaxSpeed = MetersPerSecond.of(12);
+        public static final LinearVelocity kAllowedDriveError = MetersPerSecond.of(0.01);
+
+        public static final Distance kAllowedPositionError = Meter.of(0.005);
+        public static final Distance kPositionResetOffset = Meter.of(0.05);
+        public static final Distance kPositionCorrectionRate = Meter.of(0.0001);
+
+        public static final Angle kAllowedTurnError = Radian.of(0.1);
 
         public static final double[] kMK5NDriveGearRatios = {
             1, // Filler
-            225.0 / 32.0,
-            675.0 / 112.0,
-            675.0 / 128.0
+            32.0 / 225.0,
+            112.0 / 675.0,
+            128.0 / 675.0
         };
 
         public static final double[] kMK4NDriveGearRatios = {
             1, // Filler
-            1 / 5.9
+            5.9
         };
 
         public static final double kMK5NTurnGearRatio = 287.0 / 11.0;
-        public static final double kMK4NTurnGearRatio = 4.0 / 75.0;
+        public static final double kMK4NTurnGearRatio = 75.0 / 4.0;
 
         public static final double[] kDriveGearRatios = kMK4NDriveGearRatios;
         public static final double kTurnGearRatio = kMK4NTurnGearRatio;
 
         public static final MotorPreset kPresetNEO = new MotorPreset(DCMotor.getNEO(1), 0.005);
-        public static final MotorPreset kPresetKrakenX60 =
-                new MotorPreset(DCMotor.getKrakenX60(1), 0.005);
-        public static final MotorPreset kPresetKrakenX44 =
-                new MotorPreset(DCMotor.getKrakenX44(1), 0.005);
+        public static final MotorPreset kPresetKrakenX60 = new MotorPreset(DCMotor.getKrakenX60(1), 0.005);
+        public static final MotorPreset kPresetKrakenX44 = new MotorPreset(DCMotor.getKrakenX44(1), 0.005);
 
         public static final SwerveModuleGains kSparkMaxGains =
-                new SwerveModuleGains(
-                        new Gains(1, 0, 1), new Gains(0.05, 0, 1), 0.2, new Gains(4, 0, 12));
+                new SwerveModuleGains(new Gains(1, 0, 1), new Gains(0.05, 0, 1), 0.2, new Gains(4, 0, 12));
 
         public static final SwerveModuleGains kTalonFXGains =
-                new SwerveModuleGains(
-                        new Gains(1, 0, 1), new Gains(0.05, 0, 1), 0.2, new Gains(4, 0, 12));
+                new SwerveModuleGains(new Gains(1, 0, 1), new Gains(0.05, 0, 1), 0.2, new Gains(4, 0, 12));
     }
 
-    public static class CAN {
+    public static class CANConstants {
+        public static final CANPort kCANPort = CANPort.CAN_S0;
+        public static final CANBus kCANBus = new CANBus(kCANPort);
+
         public static final int kDriveMotorPortFL = 10;
         public static final int kTurnMotorPortFL = 20;
 

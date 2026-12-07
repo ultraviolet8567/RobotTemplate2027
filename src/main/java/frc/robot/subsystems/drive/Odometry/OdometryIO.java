@@ -1,21 +1,19 @@
 package frc.robot.subsystems.drive.Odometry;
 
+import frc.robot.util.units.Acceleration2d;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Translation2d;
 
 public interface OdometryIO {
     public default String getName() {
         return null;
     }
 
-    public default void update() {}
+    public default void periodic() {}
 
     public default void setHeading(Rotation2d heading) {}
 
     public default void resetHeading() {}
-
-    public default void addVisionPose(Pose2d pose, double timestamp) {}
 
     public default void setPose(Pose2d pose) {}
 
@@ -27,7 +25,7 @@ public interface OdometryIO {
         return null;
     }
 
-    public default Translation2d getAcceleration() {
+    public default Acceleration2d getAcceleration() {
         return null;
     }
 }

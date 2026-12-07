@@ -1,10 +1,10 @@
 package frc.robot.subsystems.drive.Odometry;
 
+import frc.robot.util.units.Acceleration2d;
+import org.littletonrobotics.junction.Logger;
+import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.command2.SubsystemBase;
-import org.littletonrobotics.junction.Logger;
 
 public class Odometry extends SubsystemBase {
     private final OdometryIO io;
@@ -17,7 +17,7 @@ public class Odometry extends SubsystemBase {
     @Override
     public void periodic() {
         Logger.recordOutput(getName() + "/Pose", getHeading());
-        io.update();
+        io.periodic();
     }
 
     public void setHeading(Rotation2d heading) {
@@ -26,10 +26,6 @@ public class Odometry extends SubsystemBase {
 
     public void resetHeading() {
         io.resetHeading();
-    }
-
-    public void addVisionPose(Pose2d pose, double timestamp) {
-        io.addVisionPose(pose, timestamp);
     }
 
     public void setPose(Pose2d pose) {
@@ -44,7 +40,7 @@ public class Odometry extends SubsystemBase {
         return io.getPose();
     }
 
-    public Translation2d getAcceleration() {
+    public Acceleration2d getAcceleration() {
         return io.getAcceleration();
     }
 }

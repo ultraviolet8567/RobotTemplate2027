@@ -1,24 +1,20 @@
 package frc.robot.subsystems.drive;
 
-import org.wpilib.math.kinematics.ChassisVelocities;
-import org.wpilib.math.kinematics.SwerveDriveKinematics;
-import org.wpilib.math.kinematics.SwerveModulePosition;
-import org.wpilib.math.kinematics.SwerveModuleVelocity;
-import org.wpilib.command2.SubsystemBase;
 import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.subsystems.drive.SwerveModule.SwerveModule;
 import frc.robot.subsystems.drive.SwerveModule.SwerveModuleIO;
 import org.littletonrobotics.junction.Logger;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 
 public class Swerve extends SubsystemBase {
     private final SwerveModule moduleFL, moduleBL, moduleFR, moduleBR;
 
-    public Swerve(
-            SwerveModuleIO moduleFL,
-            SwerveModuleIO moduleFR,
-            SwerveModuleIO moduleBL,
-            SwerveModuleIO moduleBR) {
+    public Swerve(SwerveModuleIO moduleFL, SwerveModuleIO moduleFR, SwerveModuleIO moduleBL, SwerveModuleIO moduleBR) {
         System.out.println("[Init] Creating Swerve");
 
         this.moduleFL = new SwerveModule(moduleFL);
@@ -33,7 +29,7 @@ public class Swerve extends SubsystemBase {
     }
 
     public void setStates(SwerveModuleVelocity[] moduleStates) {
-        SwerveDriveKinematics.desaturateWheelSpeeds(moduleStates, SwerveModuleConstants.kMaxSpeed);
+        SwerveDriveKinematics.desaturateWheelVelocities(moduleStates, SwerveModuleConstants.kMaxSpeed);
         moduleFL.setState(moduleStates[0]);
         moduleFR.setState(moduleStates[1]);
         moduleBL.setState(moduleStates[2]);
@@ -43,8 +39,7 @@ public class Swerve extends SubsystemBase {
     }
 
     public void setStates(ChassisVelocities chassisSpeed) {
-        SwerveModuleVelocity[] moduleStates =
-                DriveConstants.kDriveKinematics.toSwerveModuleVelocitys(chassisSpeed);
+        SwerveModuleVelocity[] moduleStates = DriveConstants.kDriveKinematics.toSwerveModuleVelocities(chassisSpeed);
         setStates(moduleStates);
     }
 
@@ -83,16 +78,19 @@ public class Swerve extends SubsystemBase {
 
     public SwerveModulePosition[] getPositions() {
         return new SwerveModulePosition[] {
-            moduleFL.getPosition(),
-            moduleBL.getPosition(),
-            moduleBL.getPosition(),
-            moduleBR.getPosition()
+            moduleFL.getModulePosition(),
+            moduleBL.getModulePosition(),
+            moduleBL.getModulePosition(),
+            moduleBR.getModulePosition()
         };
     }
 
     public SwerveModuleVelocity[] getStates() {
         return new SwerveModuleVelocity[] {
-            moduleFL.getState(), moduleFR.getState(), moduleBL.getState(), moduleBR.getState()
+            moduleFL.getModuleVelocity(),
+            moduleFR.getModuleVelocity(),
+            moduleBL.getModuleVelocity(),
+            moduleBR.getModuleVelocity()
         };
     }
 

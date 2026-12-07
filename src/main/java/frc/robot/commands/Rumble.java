@@ -1,8 +1,8 @@
 package frc.robot.commands;
 
-import org.wpilib.driverstation.GenericHID.RumbleType;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.driverstation.GenericHID.RumbleType;
 
 public class Rumble extends Command {
     private final CommandXboxController controller;
@@ -17,11 +17,11 @@ public class Rumble extends Command {
 
     @Override
     public void initialize() {
-        controller.setRumble(type, strength);
+        controller.getHID().setRumble(type, strength);
     }
 
     @Override
     public void end(boolean interrupted) {
-        controller.setRumble(type, 0);
+        controller.getHID().setRumble(type, 0);
     }
 }

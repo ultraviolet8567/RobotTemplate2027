@@ -4,21 +4,18 @@
 
 package frc.robot;
 
-import org.wpilib.command2.CommandScheduler;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
+import org.wpilib.command2.CommandScheduler;
 
 public class Robot extends LoggedRobot {
     private final RobotContainer robotContainer;
 
     public Robot() {
         robotContainer = new RobotContainer();
-    }
 
-    @Override
-    public void robotInit() {
         Logger.addDataReceiver(new WPILOGWriter("/home/lvuser/logs/"));
         Logger.addDataReceiver(new NT4Publisher());
 

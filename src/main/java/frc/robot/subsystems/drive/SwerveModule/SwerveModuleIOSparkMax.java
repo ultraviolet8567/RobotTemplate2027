@@ -1,40 +1,49 @@
 package frc.robot.subsystems.drive.SwerveModule;
 
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.Rotations;
+import static org.wpilib.units.Units.RotationsPerMinute;
+import static org.wpilib.units.Units.RotationsPerSecond;
+
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.ClosedLoopSlot;
-import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkClosedLoopController;
+import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
-import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.kinematics.SwerveModulePosition;
-import org.wpilib.math.kinematics.SwerveModuleVelocity;
-import org.wpilib.math.util.Units;
-import org.wpilib.hardware.discrete.AnalogInput;
-import org.wpilib.system.RobotController;
+import frc.robot.Constants.CANConstants;
 import frc.robot.Constants.SwerveModuleConstants;
-import frc.robot.Constants.SwerveModulePreset;
-import frc.robot.util.MathHelper;
+import frc.robot.util.Data.SwerveModulePreset;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.util.Units;
+import org.wpilib.system.RobotController;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.LinearVelocity;
 
 public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     public final String name;
     private final SparkMax driveMotor, turnMotor;
     private final SparkMaxConfig driveConfig, turnConfig;
-    private final AnalogInput absoluteEncoder;
     private final RelativeEncoder driveEncoder, turnEncoder;
     private final SparkClosedLoopController driveControl, turnControl;
     private final double encoderOffset;
+    private final SwerveModulePreset preset;
 
     public SwerveModuleIOSparkMax(SwerveModulePreset preset) {
+        this.preset = preset;
+
         name = preset.name;
 
-        driveMotor = new SparkMax(preset.drivePort, MotorType.kBrushless);
-        turnMotor = new SparkMax(preset.turnPort, MotorType.kBrushless);
+        driveMotor = new SparkMax(CANConstants.kCANPort, preset.drivePort, MotorType.kBrushless);
+        turnMotor = new SparkMax(CANConstants.kCANPort, preset.turnPort, MotorType.kBrushless);
 
         driveConfig = new SparkMaxConfig();
         turnConfig = new SparkMaxConfig();
@@ -48,8 +57,7 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
                 SwerveModuleConstants.kSparkMaxGains.drive().I(),
                 SwerveModuleConstants.kSparkMaxGains.drive().D(),
                 ClosedLoopSlot.kSlot0);
-        driveConfig.closedLoop.feedForward.kV(
-                SwerveModuleConstants.kSparkMaxGains.driveV(), ClosedLoopSlot.kSlot0);
+        driveConfig.closedLoop.feedForward.kV(SwerveModuleConstants.kSparkMaxGains.driveV(), ClosedLoopSlot.kSlot0);
         driveConfig.closedLoop.pid(
                 SwerveModuleConstants.kSparkMaxGains.lock().P(),
                 SwerveModuleConstants.kSparkMaxGains.lock().I(),
@@ -58,17 +66,15 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
         // driveConfig.closedLoopRampRate(0.1);
 
         driveEncoder = driveMotor.getEncoder();
-        driveConfig.encoder.positionConversionFactor(preset.driveRot2Meters());
-        driveConfig.encoder.velocityConversionFactor(preset.driveRPM2MetersPerSec());
+        // driveConfig.encoder.positionConversionFactor(preset.driveRot2Meters());
+        // driveConfig.encoder.velocityConversionFactor(preset.driveRPM2MetersPerSec());
 
         turnConfig.voltageCompensation(12.0);
         turnConfig.smartCurrentLimit(40);
         turnConfig.inverted(preset.turnInverted);
         turnConfig.idleMode(IdleMode.kBrake);
         turnConfig.closedLoop.positionWrappingEnabled(true);
-        turnConfig.closedLoop.positionWrappingInputRange(0, Math.PI * 2);
-        turnConfig.closedLoop.allowedClosedLoopError(
-                SwerveModuleConstants.kAllowedTurnError, ClosedLoopSlot.kSlot0);
+        turnConfig.closedLoop.positionWrappingInputRange(0, preset.turnRatio);
         turnConfig.closedLoop.pid(
                 SwerveModuleConstants.kSparkMaxGains.turn().P(),
                 SwerveModuleConstants.kSparkMaxGains.turn().I(),
@@ -76,78 +82,68 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
         turnConfig.closedLoopRampRate(0.05);
 
         turnEncoder = turnMotor.getEncoder();
-        turnConfig.encoder.positionConversionFactor(preset.turnRot2Rads());
-        turnConfig.encoder.velocityConversionFactor(preset.turnRPM2RadsPerSec());
+        // turnConfig.encoder.positionConversionFactor(preset.turnRot2Rads());
+        // turnConfig.encoder.velocityConversionFactor(preset.turnRPM2RadsPerSec());
 
-        absoluteEncoder = new AnalogInput(preset.encoderPort);
         encoderOffset = preset.encoderOffset;
-        turnEncoder.setPosition(getAbsoluteRotation().getRadians());
+        turnEncoder.setPosition(getAbsoluteRotation().getRotations());
 
-        driveMotor.configure(
-                driveConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-        turnMotor.configure(
-                turnConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        driveMotor.configure(driveConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        turnMotor.configure(turnConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
         driveControl = driveMotor.getClosedLoopController();
         turnControl = turnMotor.getClosedLoopController();
-    }
-
-    public void setVelocity(double velocity) {
-        driveControl.setSetpoint(velocity, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
-    }
-
-    public void setPosition(double position) {
-        if (Math.abs(position - getPosition().distance)
-                < SwerveModuleConstants.kAllowedPositionError) {
-            driveMotor.set(0);
-            return;
-        }
-
-        driveControl.setSetpoint(position, ControlType.kPosition, ClosedLoopSlot.kSlot1);
     }
 
     public void setRotation(Rotation2d rotation) {
         turnControl.setSetpoint(rotation.getRadians(), ControlType.kPosition);
     }
 
-    public void setState(SwerveModuleVelocity state) {
-        if (Math.abs(driveEncoder.getVelocity() - state.velocity)
-                > SwerveModuleConstants.kAllowedDriveError) setVelocity(state.velocity);
-        if (Math.abs(MathHelper.minDist180(state.angle, getRotation()).getRadians())
-                > SwerveModuleConstants.kAllowedTurnError) setRotation(state.angle);
-        else turnMotor.set(0);
+    public void setVelocity(LinearVelocity velocity) {
+        driveControl.setSetpoint(
+                velocity.in(MetersPerSecond) * preset.driveRatio, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
+    }
+
+    public void setPosition(Distance position) {
+        driveControl.setSetpoint(position.in(Meters) * preset.driveRatio, ControlType.kPosition, ClosedLoopSlot.kSlot1);
+    }
+
+    public void stopDrive() {
+        driveMotor.stopMotor();
+    }
+
+    public void stopTurn() {
+        turnMotor.stopMotor();
     }
 
     public void resetEncoder() {
-        turnEncoder.setPosition(getAbsoluteRotation().getRadians());
-    }
-
-    public void stop() {
-        turnMotor.set(0);
-        driveMotor.set(0);
+        turnEncoder.setPosition(getAbsoluteRotation().getRotations() / preset.turnRatio);
     }
 
     public String getName() {
         return name;
     }
 
-    public double getVelocity() {
-        return driveMotor.getEncoder().getVelocity();
+    public Rotation2d getRotation() {
+        return new Rotation2d(Units.rotationsToRadians(turnEncoder.getPosition().get()) / preset.turnRatio);
     }
 
     public Rotation2d getAbsoluteRotation() {
-        double angle = absoluteEncoder.getAverageVoltage() / RobotController.getVoltage5V();
+        double angle = turnMotor.getAnalog().getVoltage().get() / RobotController.getVoltage3V3();
         angle = Units.rotationsToRadians(angle);
         angle += encoderOffset;
-        angle = MathUtil.inputModulus(angle, -Math.PI, Math.PI);
-        return new Rotation2d(angle);
+
+        return new Rotation2d(MathUtil.inputModulus(angle, -Math.PI, Math.PI));
     }
 
-    public Rotation2d getRotation() {
-        return new Rotation2d(turnEncoder.getPosition());
+    public LinearVelocity getVelocity() {
+        AngularVelocity velocity = RotationsPerMinute.of(driveEncoder.getVelocity().get());
+        return MetersPerSecond.of(
+                velocity.in(RotationsPerSecond) * preset.distancePerRotation.in(Meters) / preset.driveRatio);
     }
 
-    public SwerveModulePosition getPosition() {
-        return new SwerveModulePosition(driveEncoder.getPosition(), getRotation());
+    public Distance getPosition() {
+        Angle position = Rotations.of(driveEncoder.getPosition().get());
+        return Meters.of(position.in(Rotations) * preset.distancePerRotation.in(Meters) / preset.driveRatio);
     }
 }

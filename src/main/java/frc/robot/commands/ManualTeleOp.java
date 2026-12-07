@@ -1,13 +1,7 @@
 package frc.robot.commands;
 
-import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.controller.PIDController;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.math.kinematics.ChassisVelocities;
-import org.wpilib.system.Timer;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.button.CommandXboxController;
+import static org.wpilib.units.Units.Radian;
+
 import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.FieldConstants;
 import frc.robot.Constants.OIConstants;
@@ -16,22 +10,31 @@ import frc.robot.subsystems.drive.Swerve;
 import frc.robot.util.MathHelper;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.LinearVelocity;
 
 public class ManualTeleOp extends Command {
     private final Swerve swerve;
     private final Odometry odometry;
     private final CommandXboxController controller;
-    private final Supplier<Double> leftX, leftY, rightX, rightY, driveSpeed, turnSpeed;
+    private final Supplier<Double> leftX, leftY, rightX, rightY;
+    private final Supplier<LinearVelocity> driveSpeed;
+    private final Supplier<AngularVelocity> turnSpeed;
     private final Supplier<Boolean> buttonX, leftBumper;
-    private final Timer inertialBuffer;
     private final PIDController pidController;
 
     public ManualTeleOp(
             Swerve swerve,
             Odometry odometry,
             CommandXboxController controller,
-            Supplier<Double> driveSpeed,
-            Supplier<Double> turnSpeed) {
+            Supplier<LinearVelocity> driveSpeed,
+            Supplier<AngularVelocity> turnSpeed) {
         this.swerve = swerve;
         this.odometry = odometry;
         this.controller = controller;
@@ -45,9 +48,6 @@ public class ManualTeleOp extends Command {
         this.driveSpeed = driveSpeed;
         this.turnSpeed = turnSpeed;
 
-        this.inertialBuffer = new Timer();
-        this.inertialBuffer.start();
-
         this.pidController = new PIDController(0.8, 0, 0.05);
 
         addRequirements(swerve);
@@ -55,65 +55,51 @@ public class ManualTeleOp extends Command {
 
     @Override
     public void execute() {
-        double xVel = leftX.get();
-        double yVel = leftY.get();
-        double xTurn = rightX.get();
-        double yTurn = rightY.get();
-        double drive = driveSpeed.get();
-        double turn = turnSpeed.get();
+        Translation2d driveControl = new Translation2d(leftX.get(), leftY.get());
+        Translation2d turnControl = new Translation2d(rightX.get(), rightY.get());
+
+        LinearVelocity drive = driveSpeed.get();
+        AngularVelocity turn = turnSpeed.get();
         Rotation2d heading = odometry.getHeading();
 
-        if (Math.abs(xVel) < OIConstants.kDeadband) xVel = 0;
-        if (Math.abs(yVel) < OIConstants.kDeadband) yVel = 0;
-        if (Math.abs(xTurn) < OIConstants.kDeadband) xTurn = 0;
-        if (Math.abs(yTurn) < OIConstants.kDeadband) yTurn = 0;
+        if (driveControl.getNorm() < OIConstants.kDeadband) driveControl.times(0);
+        if (turnControl.getNorm() < OIConstants.kDeadband) turnControl.times(0);
 
-        double turnVel = yTurn;
-        double angle = Math.atan2(yTurn, xTurn);
-        Rotation2d error = MathHelper.minDist360(odometry.getHeading(), new Rotation2d(angle));
+        double turnVel = turnControl.getY();
+        Rotation2d error = MathHelper.minDist360(odometry.getHeading(), turnControl.getAngle().get());
 
         if (leftBumper.get()) {
             turnVel = 0;
-            if (Math.abs(error.getRadians()) > DriveConstants.kAllowedTurnError) {
-                double strength = MathHelper.length(xTurn, yTurn);
+            if (Math.abs(error.getRadians()) > DriveConstants.kAllowedTurnError.abs(Radian)) {
+                double strength = turnControl.getNorm();
                 turnVel = pidController.calculate(error.getRadians(), 0) * strength;
 
                 Logger.recordOutput("Control/Strength", strength);
             }
         }
 
-        xVel = Math.pow(xVel, 3.0);
-        yVel = Math.pow(yVel, 3.0);
+        driveControl = new Translation2d(Math.pow(driveControl.getNorm(), 3.0), driveControl.getAngle().get());
 
-        drive =
-                Math.clamp(
-                        drive, -DriveConstants.kDriveMaxSpeed, DriveConstants.kDriveMaxSpeed);
-        turn = Math.clamp(drive, -DriveConstants.kTurnMaxSpeed, DriveConstants.kTurnMaxSpeed);
+        drive = MathHelper.clamp(drive, DriveConstants.kDriveMaxSpeed.unaryMinus(), DriveConstants.kDriveMaxSpeed);
+        turn = MathHelper.clamp(turn, DriveConstants.kTurnMaxSpeed.unaryMinus(), DriveConstants.kTurnMaxSpeed);
 
         if (buttonX.get()) {
             swerve.lockWheels();
             return;
         }
 
-        if (xVel == 0 && yVel == 0 && turnVel == 0) {
-            if (odometry.getAcceleration().getDistance(new Translation2d(0, 0))
-                    < DriveConstants.kMaximumLockAcceleration) {
-                swerve.holdPosition();
-                return;
-            }
-        } else {
-            inertialBuffer.restart();
+        if (driveControl.getNorm() == 0
+                && turnControl.getNorm() == 0
+                && odometry.getAcceleration().getAccel().compareTo(DriveConstants.kMaximumLockAcceleration) < 0) {
+            swerve.holdPosition();
+            return;
         }
         swerve.updatePositions();
 
-        ChassisVelocities chassisSpeed;
-        if (FieldConstants.fieldOriented) {
-            chassisSpeed =
-                    ChassisVelocities.fromFieldRelativeSpeeds(
-                            xVel * drive, yVel * drive, turnVel * turn, heading);
-        } else {
-            chassisSpeed = new ChassisVelocities(xVel * drive, yVel * drive, turnVel * turn);
-        }
+        ChassisVelocities chassisSpeed =
+                new ChassisVelocities(
+                        drive.times(driveControl.getX()), drive.times(driveControl.getY()), turn.times(turnVel));
+        if (FieldConstants.fieldOriented) chassisSpeed.toRobotRelative(heading);
         swerve.setStates(chassisSpeed);
     }
 
