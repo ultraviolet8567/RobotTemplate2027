@@ -17,12 +17,12 @@ import org.wpilib.driverstation.GenericHID.RumbleType;
 import org.wpilib.framework.RobotBase;
 
 public class RobotContainer {
-    private final Swerve swerve;
-    private final Odometry odometry;
-    private final Autos autos;
+    public final Swerve swerve;
+    public final Odometry odometry;
+    public final Autos autos;
 
-    private static final CommandXboxController driver = new CommandXboxController(Constants.OIConstants.kDriverControllerPort);
-    private static final CommandXboxController operator = new CommandXboxController(Constants.OIConstants.kOperatorControllerPort);
+    public static final CommandXboxController driver = new CommandXboxController(Constants.OIConstants.kDriverControllerPort);
+    public static final CommandXboxController operator = new CommandXboxController(Constants.OIConstants.kOperatorControllerPort);
 
     public RobotContainer() {
         if (RobotBase.isSimulation()) {

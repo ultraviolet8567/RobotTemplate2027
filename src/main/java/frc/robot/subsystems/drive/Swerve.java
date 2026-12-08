@@ -69,6 +69,20 @@ public class Swerve extends SubsystemBase {
         moduleBR.resetEncoder();
     }
 
+    public void setBrake() {
+        moduleFL.setBrake();
+        moduleFR.setBrake();
+        moduleBL.setBrake();
+        moduleBR.setBrake();
+    }
+
+    public void setCoast() {
+        moduleFL.setCoast();
+        moduleFR.setCoast();
+        moduleBL.setCoast();
+        moduleBR.setCoast();
+    }
+
     public void stop() {
         moduleFL.stop();
         moduleFR.stop();

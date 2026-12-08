@@ -59,6 +59,9 @@ public class ManualTeleOp extends Command {
         Translation2d driveControl = new Translation2d(leftX.get(), leftY.get());
         Translation2d turnControl = new Translation2d(rightX.get(), rightY.get());
 
+        Logger.recordOutput("Control/Drive", driveControl);
+        Logger.recordOutput("Control/Turn", driveControl);
+
         LinearVelocity drive = driveSpeed.get();
         AngularVelocity turn = turnSpeed.get();
         Rotation2d heading = odometry.getHeading();

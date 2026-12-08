@@ -65,7 +65,7 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
         turnConfig.voltageCompensation(12.0);
         turnConfig.smartCurrentLimit(40);
         turnConfig.inverted(preset.turnInverted);
-        turnConfig.idleMode(IdleMode.kCoast);
+        turnConfig.idleMode(IdleMode.kBrake);
         turnConfig.closedLoop.positionWrappingEnabled(true);
         turnConfig.closedLoop.positionWrappingInputRange(0, preset.turnRatio);
         turnConfig.closedLoop.pid(
@@ -115,7 +115,17 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     }
 
     public void resetEncoder() {
-        turnEncoder.setPosition(getAbsoluteRotation().getRotations() * preset.turnRatio);
+        // turnEncoder.setPosition(getAbsoluteRotation().getRotations() * preset.turnRatio);
+    }
+
+    public void setBrake() {
+        turnConfig.idleMode(IdleMode.kBrake);
+        turnMotor.configure(turnConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    }
+
+    public void setCoast() {
+        turnConfig.idleMode(IdleMode.kCoast);
+        turnMotor.configure(turnConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
     }
 
     public Rotation2d getRotation() {
@@ -123,7 +133,7 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     }
 
     public Rotation2d getAbsoluteRotation() {
-        return getRotation();
+        return getRotation().div(preset.turnRatio);
         // double angle = turnMotor.getAnalog().getVoltage().get() / 3.3;
         // Logger.recordOutput("Swerve/Modules/" + getName() + "/EncoderVoltage", turnMotor.getAnalog().getVoltage().get());
         // angle = Units.rotationsToRadians(angle);

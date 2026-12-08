@@ -14,12 +14,12 @@ public class Robot extends LoggedRobot {
     private final RobotContainer robotContainer;
 
     public Robot() {
-        robotContainer = new RobotContainer();
-
         Logger.addDataReceiver(new WPILOGWriter("/home/systemcore/logs/"));
         Logger.addDataReceiver(new NT4Publisher());
 
         Logger.start();
+
+        robotContainer = new RobotContainer();
     }
 
     @Override
@@ -28,19 +28,25 @@ public class Robot extends LoggedRobot {
     }
 
     @Override
-    public void autonomousInit() {}
+    public void autonomousInit() {
+        robotContainer.swerve.setBrake();
+    }
 
     @Override
     public void autonomousPeriodic() {}
 
     @Override
-    public void teleopInit() {}
+    public void teleopInit() {
+        robotContainer.swerve.setBrake();
+    }
 
     @Override
     public void teleopPeriodic() {}
 
     @Override
-    public void disabledInit() {}
+    public void disabledInit() {
+        robotContainer.swerve.setCoast();
+    }
 
     @Override
     public void disabledPeriodic() {}

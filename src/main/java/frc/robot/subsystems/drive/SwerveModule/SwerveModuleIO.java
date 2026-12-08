@@ -21,6 +21,10 @@ public interface SwerveModuleIO {
 
     public default void resetEncoder() {}
 
+    public default void setBrake() {}
+
+    public default void setCoast() {}
+
     public default Rotation2d getRotation() {
         return null;
     }

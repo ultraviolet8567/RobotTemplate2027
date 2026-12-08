@@ -75,6 +75,14 @@ public class SwerveModule extends SubsystemBase {
         io.resetEncoder();
     }
 
+    public void setBrake() {
+        io.setBrake();
+    }
+
+    public void setCoast() {
+        io.setCoast();
+    }
+
     public void stop() {
         io.stopDrive();
         io.stopTurn();
