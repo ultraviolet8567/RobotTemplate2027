@@ -5,6 +5,7 @@ import static org.wpilib.units.Units.Radians;
 import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.FieldConstants;
 import frc.robot.Constants.OIConstants;
+import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.subsystems.drive.Odometry.Odometry;
 import frc.robot.subsystems.drive.Swerve;
 import frc.robot.util.MathHelper;
@@ -94,7 +95,14 @@ public class ManualTeleOp extends Command {
             return;
         }
 
-        if (driveControl.getNorm() == 0 && turnControl.getNorm() == 0 && swerve.getChassisVelocities().equals(new ChassisVelocities())) {
+        boolean hold =
+                driveControl.getNorm() == 0
+                        && turnControl.getNorm() == 0
+                        && MathHelper.chassisVelocity(swerve.getChassisVelocities()).compareTo(SwerveModuleConstants.kMaxResistanceThreshold) < 0;
+
+        Logger.recordOutput("Control/Hold?", hold);
+
+        if (hold) {
             swerve.holdPosition();
             return;
         }

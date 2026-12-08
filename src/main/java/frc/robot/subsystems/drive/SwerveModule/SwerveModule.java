@@ -30,8 +30,8 @@ public class SwerveModule extends SubsystemBase {
             resetEncoder();
         }
 
-        Logger.recordOutput("Swerve/Modules/" + io.getName() + "/TargetPosition", targetPosition);
-        Logger.recordOutput("Swerve/Modules/" + io.getName() + "/CurrentPosition", io.getPosition());
+        Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/TargetPosition", targetPosition);
+        Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/CurrentPosition", io.getPosition());
     }
 
     public void setRotation(Rotation2d rotation) {

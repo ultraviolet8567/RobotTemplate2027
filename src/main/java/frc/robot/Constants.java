@@ -154,6 +154,7 @@ public class Constants {
 
         public static final LinearVelocity kMaxSpeed = MetersPerSecond.of(12);
         public static final LinearVelocity kAllowedDriveError = MetersPerSecond.of(0.01);
+        public static final LinearVelocity kMaxResistanceThreshold = MetersPerSecond.of(0.1);
 
         public static final Distance kAllowedPositionError = Meters.of(0.005);
         public static final Distance kPositionResetOffset = Meters.of(0.05);
@@ -184,7 +185,7 @@ public class Constants {
         public static final MotorPreset kPresetKrakenX44 = new MotorPreset(DCMotor.getKrakenX44(1), 0.005);
 
         public static final SwerveModuleGains kSparkMaxGains =
-                new SwerveModuleGains(new Gains(0.3, 0.0001, 0.1), new Gains(0.00005, 0, 0), 0.00215, new Gains(0.1, 0, 0));
+                new SwerveModuleGains(new Gains(0.3, 0.0001, 0.1), new Gains(0.00005, 0, 0), 0.0021, new Gains(0.5, 0, 0.1));
 
         public static final SwerveModuleGains kTalonFXGains =
                 new SwerveModuleGains(new Gains(1, 0, 1), new Gains(0.05, 0, 1), 0.2, new Gains(4, 0, 12));

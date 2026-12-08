@@ -1,10 +1,14 @@
 package frc.robot.util;
 
+import static org.wpilib.units.Units.MetersPerSecond;
+
 import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.units.Measure;
 import org.wpilib.units.Unit;
 import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.LinearVelocity;
 
 public class MathHelper {
     public static Rotation2d minDist180(Rotation2d rot1, Rotation2d rot2) {
@@ -49,6 +53,10 @@ public class MathHelper {
 
     public static double length(double x, double y) {
         return Math.sqrt(x * x + y * y);
+    }
+
+    public static LinearVelocity chassisVelocity(ChassisVelocities velocities) {
+        return MetersPerSecond.of(length(velocities.vx, velocities.vy));
     }
 
     public static <U extends Unit, M extends Measure<U>> M abs(M value) {

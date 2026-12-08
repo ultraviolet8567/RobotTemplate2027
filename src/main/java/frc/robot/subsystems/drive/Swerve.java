@@ -38,8 +38,8 @@ public class Swerve extends SubsystemBase {
         Logger.recordOutput(getName() + "/TargetState", moduleStates);
     }
 
-    public void setStates(ChassisVelocities chassisSpeed) {
-        SwerveModuleVelocity[] moduleStates = DriveConstants.kDriveKinematics.toSwerveModuleVelocities(chassisSpeed);
+    public void setStates(ChassisVelocities chassisVelocities) {
+        SwerveModuleVelocity[] moduleStates = DriveConstants.kDriveKinematics.toSwerveModuleVelocities(chassisVelocities);
         setStates(moduleStates);
     }
 
