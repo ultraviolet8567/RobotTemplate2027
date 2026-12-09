@@ -67,7 +67,8 @@ public class ManualTeleOp extends Command {
         AngularVelocity turn = turnSpeed.get();
         Rotation2d heading = odometry.getHeading();
 
-        if (driveControl.getNorm() < OIConstants.kDeadband) driveControl = Translation2d.ZERO;
+        if (Math.abs(driveControl.getX()) < OIConstants.kDeadband) driveControl = new Translation2d(0, driveControl.getY());
+        if (Math.abs(driveControl.getY()) < OIConstants.kDeadband) driveControl = new Translation2d(driveControl.getX(), 0);
         if (turnControl.getNorm() < OIConstants.kDeadband) turnControl = Translation2d.ZERO;
 
         double turnVel = turnControl.getY();

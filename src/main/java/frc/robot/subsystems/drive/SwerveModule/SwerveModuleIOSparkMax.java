@@ -19,6 +19,7 @@ import com.revrobotics.spark.config.SparkMaxConfig;
 import frc.robot.Constants.CANConstants;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.util.Data.SwerveModulePreset;
+import org.littletonrobotics.junction.Logger;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
@@ -99,6 +100,8 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     public void setVelocity(LinearVelocity velocity) {
         AngularVelocity angular = RotationsPerSecond.of(velocity.in(MetersPerSecond) / preset.distancePerRotation.in(Meters));
         driveControl.setSetpoint(angular.in(RotationsPerMinute) * preset.driveRatio, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
+
+        Logger.recordOutput("Swerve/Modules/" + getName() + "/DriveOutput", driveMotor.getAppliedOutput().get());
     }
 
     public void setPosition(Distance position) {
