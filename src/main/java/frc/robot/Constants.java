@@ -67,7 +67,7 @@ public class Constants {
         public static final GearboxType kGearbox = GearboxType.MK4N;
 
         public static final LinearVelocity kDriveMaxSpeed = MetersPerSecond.of(5);
-        public static final LinearVelocity kDriveSpeed = MetersPerSecond.of(3);
+        public static final LinearVelocity kDriveSpeed = MetersPerSecond.of(5);
         public static final LinearVelocity kDriveSlowSpeed = MetersPerSecond.of(1.5);
 
         public static final AngularVelocity kTurnMaxSpeed = RadiansPerSecond.of(5 * Math.PI);
@@ -153,12 +153,12 @@ public class Constants {
         public static final Distance kWheelDiameter = Inches.of(3.75);
 
         public static final LinearVelocity kMaxSpeed = MetersPerSecond.of(30);
-        public static final LinearVelocity kAllowedDriveError = MetersPerSecond.of(0.01);
-        public static final LinearVelocity kMaxResistanceThreshold = MetersPerSecond.of(0.1);
+        public static final LinearVelocity kAllowedDriveError = MetersPerSecond.of(0.001);
+        public static final LinearVelocity kMaxResistanceThreshold = MetersPerSecond.of(0.07);
 
-        public static final Distance kAllowedPositionError = Meters.of(0.0005);
+        public static final Distance kAllowedPositionError = Meters.of(0.001);
         public static final Distance kPositionResetOffset = Meters.of(0.05);
-        public static final Distance kPositionCorrectionRate = Meters.of(0.0001);
+        public static final Distance kPositionCorrectionRate = Meters.of(0.0002);
 
         public static final Angle kAllowedTurnError = Radians.of(0.03);
 
@@ -185,7 +185,7 @@ public class Constants {
         public static final MotorPreset kPresetKrakenX44 = new MotorPreset(DCMotor.getKrakenX44(1), 0.005);
 
         public static final SwerveModuleGains kSparkMaxGains =
-                new SwerveModuleGains(new Gains(0.3, 0.0001, 0.1), new Gains(0.00005, 0, 0), 0.00215, new Gains(0.5, 0, 0.1));
+                new SwerveModuleGains(new Gains(0.3, 0.0001, 0.1), new Gains(0.0001, 0.0000005, 0.0001), 0.00215, new Gains(2, 0.00005, 1));
 
         public static final SwerveModuleGains kTalonFXGains =
                 new SwerveModuleGains(new Gains(1, 0, 1), new Gains(0.05, 0, 1), 0.2, new Gains(4, 0, 12));

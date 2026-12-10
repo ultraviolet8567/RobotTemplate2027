@@ -16,12 +16,14 @@ import org.wpilib.units.measure.LinearVelocity;
 public class SwerveModule extends SubsystemBase {
     private final SwerveModuleIO io;
 
+    private Rotation2d targetRotation = new Rotation2d();
     private Distance targetPosition = Meters.zero();
 
     public SwerveModule(SwerveModuleIO io) {
         System.out.println("[Init] Creating " + io.getName());
         this.io = io;
         updatePosition();
+        setRotation(getRotation());
     }
 
     @Override
@@ -29,6 +31,7 @@ public class SwerveModule extends SubsystemBase {
         if (MathHelper.atAngle(getRotation(), getAbsoluteRotation(), SwerveModuleConstants.kAllowedTurnError)) {
             resetEncoder();
         }
+        setRotation(targetRotation);
 
         Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/TargetPosition", targetPosition);
         Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/CurrentPosition", io.getPosition());
@@ -61,13 +64,11 @@ public class SwerveModule extends SubsystemBase {
         targetPosition = io.getPosition();
     }
 
+    public void targetRotation(Rotation2d rotation) {
+        targetRotation = rotation;
+    }
+
     public void holdPosition() {
-        Distance error = MathHelper.abs(targetPosition.minus(io.getPosition()));
-        if (error.compareTo(SwerveModuleConstants.kPositionResetOffset) > 0) {
-            updatePosition();
-        } else if (error.compareTo(SwerveModuleConstants.kAllowedPositionError) > 0) {
-            targetPosition = MathHelper.moveToward(targetPosition, io.getPosition(), SwerveModuleConstants.kPositionCorrectionRate);
-        }
         setPosition(targetPosition);
     }
 
@@ -91,7 +92,7 @@ public class SwerveModule extends SubsystemBase {
     public void setState(SwerveModuleVelocity state) {
         state = state.optimize(getRotation()).cosineScale(getRotation());
         setVelocity(MetersPerSecond.of(state.velocity));
-        setRotation(state.angle);
+        targetRotation(state.angle);
     }
 
     public Rotation2d getRotation() {

@@ -50,7 +50,7 @@ public class ManualTeleOp extends Command {
         this.buttonX = () -> this.controller.x().getAsBoolean();
         this.leftBumper = () -> this.controller.leftBumper().getAsBoolean();
 
-        this.pidController = new PIDController(0.8, 0, 0.05);
+        this.pidController = new PIDController(0.5, 0, 0.02);
 
         addRequirements(swerve);
     }
@@ -61,7 +61,7 @@ public class ManualTeleOp extends Command {
         Translation2d turnControl = new Translation2d(rightX.get(), rightY.get());
 
         Logger.recordOutput("Control/Drive", driveControl);
-        Logger.recordOutput("Control/Turn", driveControl);
+        Logger.recordOutput("Control/Turn", turnControl);
 
         LinearVelocity drive = driveSpeed.get();
         AngularVelocity turn = turnSpeed.get();
@@ -69,7 +69,9 @@ public class ManualTeleOp extends Command {
 
         if (Math.abs(driveControl.getX()) < OIConstants.kDeadband) driveControl = new Translation2d(0, driveControl.getY());
         if (Math.abs(driveControl.getY()) < OIConstants.kDeadband) driveControl = new Translation2d(driveControl.getX(), 0);
-        if (turnControl.getNorm() < OIConstants.kDeadband) turnControl = Translation2d.ZERO;
+
+        if (Math.abs(turnControl.getX()) < OIConstants.kDeadband) turnControl = new Translation2d(0, turnControl.getY());
+        if (Math.abs(turnControl.getY()) < OIConstants.kDeadband) turnControl = new Translation2d(turnControl.getX(), 0);
 
         double turnVel = turnControl.getY();
 
@@ -86,7 +88,7 @@ public class ManualTeleOp extends Command {
         }
 
         if (driveControl.getAngle().isPresent())
-            driveControl = new Translation2d(Math.pow(driveControl.getNorm(), 3.0), driveControl.getAngle().get());
+            driveControl = new Translation2d(Math.clamp(Math.pow(driveControl.getNorm(), 3.0), -1, 1), driveControl.getAngle().get());
 
         drive = MathHelper.clamp(drive, DriveConstants.kDriveMaxSpeed.unaryMinus(), DriveConstants.kDriveMaxSpeed);
         turn = MathHelper.clamp(turn, DriveConstants.kTurnMaxSpeed.unaryMinus(), DriveConstants.kTurnMaxSpeed);
@@ -102,6 +104,7 @@ public class ManualTeleOp extends Command {
                         && MathHelper.chassisVelocity(swerve.getChassisVelocities()).compareTo(SwerveModuleConstants.kMaxResistanceThreshold) < 0;
 
         Logger.recordOutput("Control/Hold?", hold);
+        Logger.recordOutput("Control/DriveSpeed", drive);
 
         if (hold) {
             swerve.holdPosition();

@@ -4,6 +4,7 @@ import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.subsystems.drive.SwerveModule.SwerveModule;
 import frc.robot.subsystems.drive.SwerveModule.SwerveModuleIO;
+import java.util.function.Consumer;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.kinematics.ChassisVelocities;
@@ -43,18 +44,19 @@ public class Swerve extends SubsystemBase {
         setStates(moduleStates);
     }
 
+    private void applyToAll(Consumer<SwerveModule> call) {
+        call.accept(moduleFL);
+        call.accept(moduleFR);
+        call.accept(moduleBL);
+        call.accept(moduleBR);
+    }
+
     public void updatePositions() {
-        moduleFL.updatePosition();
-        moduleFR.updatePosition();
-        moduleBL.updatePosition();
-        moduleBR.updatePosition();
+        applyToAll(SwerveModule::updatePosition);
     }
 
     public void holdPosition() {
-        moduleFL.holdPosition();
-        moduleFR.holdPosition();
-        moduleBL.holdPosition();
-        moduleBR.holdPosition();
+        applyToAll(SwerveModule::holdPosition);
     }
 
     public void lockWheels() {
@@ -63,31 +65,19 @@ public class Swerve extends SubsystemBase {
     }
 
     public void resetEncoders() {
-        moduleFL.resetEncoder();
-        moduleFR.resetEncoder();
-        moduleBL.resetEncoder();
-        moduleBR.resetEncoder();
+        applyToAll(SwerveModule::resetEncoder);
     }
 
     public void setBrake() {
-        moduleFL.setBrake();
-        moduleFR.setBrake();
-        moduleBL.setBrake();
-        moduleBR.setBrake();
+        applyToAll(SwerveModule::setBrake);
     }
 
     public void setCoast() {
-        moduleFL.setCoast();
-        moduleFR.setCoast();
-        moduleBL.setCoast();
-        moduleBR.setCoast();
+        applyToAll(SwerveModule::setCoast);
     }
 
     public void stop() {
-        moduleFL.stop();
-        moduleFR.stop();
-        moduleBL.stop();
-        moduleBR.stop();
+        applyToAll(SwerveModule::stop);
     }
 
     public SwerveModulePosition[] getPositions() {
