@@ -11,7 +11,6 @@ import frc.robot.util.Data.ChassisSpeeds;
 import frc.robot.util.MathHelper;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.command2.Command;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
@@ -19,7 +18,7 @@ import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.LinearVelocity;
 
-public class ManualTeleOp extends Command {
+public class ManualTeleOp implements Command {
     private final Swerve swerve;
     private final Odometry odometry;
     private final Supplier<Translation2d> driveStick, turnStick;
@@ -35,7 +34,7 @@ public class ManualTeleOp extends Command {
             Supplier<Boolean> lockWheels,
             Supplier<Boolean> setpointTurning,
             Supplier<Boolean> slowMode,
-            Supplier<ChassisSpeeds> speeds) {
+            Supplier<ChassisSpeeds> driveSpeeds) {
         this.swerve = swerve;
         this.odometry = odometry;
 
@@ -46,13 +45,11 @@ public class ManualTeleOp extends Command {
         this.setpointTurning = setpointTurning;
         this.slowMode = slowMode;
 
-        this.driveSpeeds = speeds;
+        this.driveSpeeds = driveSpeeds;
 
         this.driveController =
                 new PIDController(DriveConstants.kDriveConstants.kP, DriveConstants.kDriveConstants.kI, DriveConstants.kDriveConstants.kD);
         this.turnController = new PIDController(DriveConstants.kTurnConstants.kP, DriveConstants.kTurnConstants.kI, DriveConstants.kTurnConstants.kD);
-
-        addRequirements(swerve);
     }
 
     @Override
@@ -131,7 +128,7 @@ public class ManualTeleOp extends Command {
     }
 
     @Override
-    public void end(boolean interrupted) {
+    public void end() {
         swerve.stop();
     }
 }

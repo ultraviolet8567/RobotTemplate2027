@@ -6,14 +6,15 @@ import static org.wpilib.units.Units.MetersPerSecond;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.util.MathHelper;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.command2.SubsystemBase;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.LinearVelocity;
 
-public class SwerveModule extends SubsystemBase {
+public class SwerveModule implements Mechanism {
     private final SwerveModuleIO io;
 
     private Rotation2d targetRotation = new Rotation2d();
@@ -24,9 +25,14 @@ public class SwerveModule extends SubsystemBase {
         this.io = io;
         updatePosition();
         targetRotation(getRotation());
+
+        setDefaultCommand(periodicCommand());
     }
 
-    @Override
+    public Command periodicCommand() {
+        return run(coroutine -> periodic()).named("SwerveModulePeriodic");
+    }
+
     public void periodic() {
         if (MathHelper.atAngle(getRotation(), getAbsoluteRotation(), SwerveModuleConstants.kAllowedTurnError)) {
             resetEncoder();

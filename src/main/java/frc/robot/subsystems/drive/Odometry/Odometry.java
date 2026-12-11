@@ -2,11 +2,11 @@ package frc.robot.subsystems.drive.Odometry;
 
 import frc.robot.util.units.Acceleration2d;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.command2.SubsystemBase;
+import org.wpilib.command3.Mechanism;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 
-public class Odometry extends SubsystemBase {
+public class Odometry implements Mechanism {
     private final OdometryIO io;
 
     public Odometry(OdometryIO io) {
