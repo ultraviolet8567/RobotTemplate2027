@@ -9,7 +9,7 @@ public interface OdometryIO {
         return null;
     }
 
-    public default void periodic() {}
+    public default void update() {}
 
     public default void setHeading(Rotation2d heading) {}
 

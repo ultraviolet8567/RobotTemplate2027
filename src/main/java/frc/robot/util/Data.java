@@ -1,11 +1,15 @@
 package frc.robot.util;
 
+import com.pathplanner.lib.config.PIDConstants;
+import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.LinearVelocity;
 
 public class Data {
-    public static record Gains(double P, double I, double D) {}
+    public static record ChassisSpeeds(
+            LinearVelocity driveSpeed, LinearVelocity driveSpeedSlow, AngularVelocity turnSpeed, AngularVelocity turnSpeedSlow) {}
 
-    public static record SwerveModuleGains(Gains turn, Gains drive, double driveV, Gains lock) {}
+    public static record SwerveModuleGains(PIDConstants turn, PIDConstants drive, double driveV, PIDConstants lock) {}
 
     public static class SwerveModulePreset {
         public final String name;

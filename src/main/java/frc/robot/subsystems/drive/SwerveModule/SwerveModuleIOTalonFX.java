@@ -57,15 +57,15 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
         driveConfig.withFeedback(new FeedbackConfigs().withSensorToMechanismRatio(preset.driveRatio));
         driveConfig.withSlot0(
                 new Slot0Configs()
-                        .withKP(SwerveModuleConstants.kTalonFXGains.drive().P())
-                        .withKI(SwerveModuleConstants.kTalonFXGains.drive().I())
-                        .withKD(SwerveModuleConstants.kTalonFXGains.drive().D())
+                        .withKP(SwerveModuleConstants.kTalonFXGains.drive().kP)
+                        .withKI(SwerveModuleConstants.kTalonFXGains.drive().kI)
+                        .withKD(SwerveModuleConstants.kTalonFXGains.drive().kD)
                         .withKV(SwerveModuleConstants.kTalonFXGains.driveV()));
         driveConfig.withSlot1(
                 new Slot1Configs()
-                        .withKP(SwerveModuleConstants.kTalonFXGains.lock().P())
-                        .withKI(SwerveModuleConstants.kTalonFXGains.lock().I())
-                        .withKD(SwerveModuleConstants.kTalonFXGains.lock().D()));
+                        .withKP(SwerveModuleConstants.kTalonFXGains.lock().kP)
+                        .withKI(SwerveModuleConstants.kTalonFXGains.lock().kI)
+                        .withKD(SwerveModuleConstants.kTalonFXGains.lock().kD));
 
         turnConfig.withCurrentLimits(
                 new CurrentLimitsConfigs()
@@ -81,9 +81,9 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
         turnConfig.withClosedLoopGeneral(new ClosedLoopGeneralConfigs().withContinuousWrap(true));
         turnConfig.withSlot0(
                 new Slot0Configs()
-                        .withKP(SwerveModuleConstants.kTalonFXGains.turn().P())
-                        .withKI(SwerveModuleConstants.kTalonFXGains.turn().I())
-                        .withKD(SwerveModuleConstants.kTalonFXGains.turn().D()));
+                        .withKP(SwerveModuleConstants.kTalonFXGains.turn().kP)
+                        .withKI(SwerveModuleConstants.kTalonFXGains.turn().kI)
+                        .withKD(SwerveModuleConstants.kTalonFXGains.turn().kD));
 
         absoluteEncoder = new CANcoder(preset.encoderPort, CANConstants.kCANBus);
 
@@ -93,40 +93,49 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
         resetEncoder();
     }
 
+    @Override
     public String getName() {
         return preset.name + "TalonFX";
     }
 
+    @Override
     public void setRotation(Rotation2d rotation) {
         turnMotor.setControl(new PositionVoltage(rotation.getRotations()).withSlot(0));
     }
 
+    @Override
     public void setVelocity(LinearVelocity velocity) {
         AngularVelocity angular = RotationsPerSecond.of(velocity.in(MetersPerSecond) / preset.distancePerRotation.in(Meters));
         driveMotor.setControl(new VelocityVoltage(angular).withSlot(0));
     }
 
+    @Override
     public void setPosition(Distance position) {
         Angle angle = Rotations.of(position.in(Meters) / preset.distancePerRotation.in(Meters));
         driveMotor.setControl(new PositionVoltage(angle).withSlot(1));
     }
 
+    @Override
     public void stopDrive() {
         driveMotor.stopMotor();
     }
 
+    @Override
     public void stopTurn() {
         turnMotor.stopMotor();
     }
 
+    @Override
     public void resetEncoder() {
         turnMotor.setPosition(getAbsoluteRotation().getMeasure());
     }
 
+    @Override
     public Rotation2d getRotation() {
         return new Rotation2d(turnMotor.getPosition().getValueAsDouble());
     }
 
+    @Override
     public Rotation2d getAbsoluteRotation() {
         double angle = absoluteEncoder.getAbsolutePosition().getValueAsDouble();
         angle = Units.rotationsToRadians(angle) + preset.encoderOffset;
@@ -134,11 +143,13 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
         return new Rotation2d(MathUtil.inputModulus(angle, -Math.PI, Math.PI));
     }
 
+    @Override
     public LinearVelocity getVelocity() {
         AngularVelocity velocity = driveMotor.getVelocity().getValue();
         return MetersPerSecond.of(velocity.in(RotationsPerSecond) * preset.distancePerRotation.in(Meters));
     }
 
+    @Override
     public Distance getPosition() {
         Angle position = driveMotor.getPosition().getValue();
         return Meters.of(position.in(Rotations) * preset.distancePerRotation.in(Meters));

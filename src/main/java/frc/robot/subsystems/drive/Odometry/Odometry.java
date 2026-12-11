@@ -14,10 +14,9 @@ public class Odometry extends SubsystemBase {
         this.io = io;
     }
 
-    @Override
-    public void periodic() {
+    public void update() {
         Logger.recordOutput(getName() + "/Pose", getPose());
-        io.periodic();
+        io.update();
     }
 
     public void setHeading(Rotation2d heading) {

@@ -1,3 +1,7 @@
 package frc.robot.subsystems.drive.Odometry;
 
-public class OdometryIOSim {}
+import frc.robot.subsystems.drive.Swerve;
+
+public class OdometryIOSim implements OdometryIO {
+    public OdometryIOSim(Swerve swerve) {}
+}

@@ -47,15 +47,15 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
         driveConfig.inverted(preset.driveInverted);
         driveConfig.idleMode(IdleMode.kBrake);
         driveConfig.closedLoop.pid(
-                SwerveModuleConstants.kSparkMaxGains.drive().P(),
-                SwerveModuleConstants.kSparkMaxGains.drive().I(),
-                SwerveModuleConstants.kSparkMaxGains.drive().D(),
+                SwerveModuleConstants.kSparkMaxGains.drive().kP,
+                SwerveModuleConstants.kSparkMaxGains.drive().kI,
+                SwerveModuleConstants.kSparkMaxGains.drive().kD,
                 ClosedLoopSlot.kSlot0);
         driveConfig.closedLoop.feedForward.kV(SwerveModuleConstants.kSparkMaxGains.driveV(), ClosedLoopSlot.kSlot0);
         driveConfig.closedLoop.pid(
-                SwerveModuleConstants.kSparkMaxGains.lock().P(),
-                SwerveModuleConstants.kSparkMaxGains.lock().I(),
-                SwerveModuleConstants.kSparkMaxGains.lock().D(),
+                SwerveModuleConstants.kSparkMaxGains.lock().kP,
+                SwerveModuleConstants.kSparkMaxGains.lock().kI,
+                SwerveModuleConstants.kSparkMaxGains.lock().kD,
                 ClosedLoopSlot.kSlot1);
         // driveConfig.closedLoopRampRate(0.1);
 
@@ -70,9 +70,9 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
         turnConfig.closedLoop.positionWrappingEnabled(true);
         turnConfig.closedLoop.positionWrappingInputRange(0, preset.turnRatio);
         turnConfig.closedLoop.pid(
-                SwerveModuleConstants.kSparkMaxGains.turn().P(),
-                SwerveModuleConstants.kSparkMaxGains.turn().I(),
-                SwerveModuleConstants.kSparkMaxGains.turn().D());
+                SwerveModuleConstants.kSparkMaxGains.turn().kP,
+                SwerveModuleConstants.kSparkMaxGains.turn().kI,
+                SwerveModuleConstants.kSparkMaxGains.turn().kD);
         turnConfig.closedLoopRampRate(0.05);
 
         turnEncoder = turnMotor.getEncoder();
@@ -89,14 +89,17 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
         turnEncoder.setPosition(0);
     }
 
+    @Override
     public String getName() {
         return preset.name + "SparkMax";
     }
 
+    @Override
     public void setRotation(Rotation2d rotation) {
         turnControl.setSetpoint(rotation.getRotations() * preset.turnRatio, ControlType.kPosition);
     }
 
+    @Override
     public void setVelocity(LinearVelocity velocity) {
         AngularVelocity angular = RotationsPerSecond.of(velocity.in(MetersPerSecond) / preset.distancePerRotation.in(Meters));
         driveControl.setSetpoint(angular.in(RotationsPerMinute) * preset.driveRatio, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
@@ -104,37 +107,45 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
         Logger.recordOutput("Swerve/Modules/" + getName() + "/DriveOutput", driveMotor.getAppliedOutput().get());
     }
 
+    @Override
     public void setPosition(Distance position) {
         Angle angle = Rotations.of(position.in(Meters) / preset.distancePerRotation.in(Meters));
         driveControl.setSetpoint(angle.in(Rotations) * preset.driveRatio, ControlType.kPosition, ClosedLoopSlot.kSlot1);
     }
 
+    @Override
     public void stopDrive() {
         driveMotor.stopMotor();
     }
 
+    @Override
     public void stopTurn() {
         turnMotor.stopMotor();
     }
 
+    @Override
     public void resetEncoder() {
         // turnEncoder.setPosition(getAbsoluteRotation().getRotations() * preset.turnRatio);
     }
 
-    public void setBrake() {
+    @Override
+    public void setDriveBraked(boolean isBraked) {
+        driveConfig.idleMode(IdleMode.kCoast);
+        driveMotor.configure(driveConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    }
+
+    @Override
+    public void setTurnBraked(boolean isBraked) {
         turnConfig.idleMode(IdleMode.kBrake);
         turnMotor.configure(turnConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
     }
 
-    public void setCoast() {
-        turnConfig.idleMode(IdleMode.kCoast);
-        turnMotor.configure(turnConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-    }
-
+    @Override
     public Rotation2d getRotation() {
         return new Rotation2d(Rotations.of(turnEncoder.getPosition().get() / preset.turnRatio));
     }
 
+    @Override
     public Rotation2d getAbsoluteRotation() {
         return getRotation().div(preset.turnRatio);
         // double angle = turnMotor.getAnalog().getVoltage().get() / 3.3;
@@ -145,11 +156,13 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
         // return new Rotation2d(MathUtil.inputModulus(angle, -Math.PI, Math.PI));
     }
 
+    @Override
     public LinearVelocity getVelocity() {
         AngularVelocity velocity = RotationsPerMinute.of(driveEncoder.getVelocity().get());
         return MetersPerSecond.of(velocity.in(RotationsPerSecond) * preset.distancePerRotation.in(Meters) / preset.driveRatio);
     }
 
+    @Override
     public Distance getPosition() {
         Angle position = Rotations.of(driveEncoder.getPosition().get());
         return Meters.of(position.in(Rotations) * preset.distancePerRotation.in(Meters) / preset.driveRatio);

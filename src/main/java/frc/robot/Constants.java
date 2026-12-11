@@ -1,16 +1,23 @@
 package frc.robot;
 
+import static org.wpilib.units.Units.Amps;
 import static org.wpilib.units.Units.Inches;
 import static org.wpilib.units.Units.KilogramSquareMeters;
 import static org.wpilib.units.Units.Kilograms;
 import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.MetersPerSecond;
 import static org.wpilib.units.Units.MetersPerSecondPerSecond;
+import static org.wpilib.units.Units.Milliseconds;
 import static org.wpilib.units.Units.Radians;
 import static org.wpilib.units.Units.RadiansPerSecond;
 
 import com.ctre.phoenix6.CANBus;
-import frc.robot.util.Data.Gains;
+import com.pathplanner.lib.config.ModuleConfig;
+import com.pathplanner.lib.config.PIDConstants;
+import com.pathplanner.lib.config.RobotConfig;
+import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+import frc.robot.Constants.MotorPreset;
+import frc.robot.util.Data.ChassisSpeeds;
 import frc.robot.util.Data.SwerveModuleGains;
 import frc.robot.util.Data.SwerveModulePreset;
 import org.wpilib.hardware.bus.CANPort;
@@ -29,14 +36,9 @@ import org.wpilib.units.measure.LinearAcceleration;
 import org.wpilib.units.measure.LinearVelocity;
 import org.wpilib.units.measure.Mass;
 import org.wpilib.units.measure.MomentOfInertia;
+import org.wpilib.units.measure.Time;
 
 public class Constants {
-    public static class FieldConstants {
-        public static final boolean fieldOriented = true;
-    }
-
-    public static class UnitConstants {}
-
     public static class OIConstants {
         public static final ControllerType controllerTypeDriver = ControllerType.XBOX;
         public static final ControllerType controllerTypeOperator = ControllerType.XBOX;
@@ -64,15 +66,15 @@ public class Constants {
 
     public static class DriveConstants {
         public static final int kGear = 1;
-        public static final GearboxType kGearbox = GearboxType.MK4N;
+        public static final boolean fieldOriented = true;
 
         public static final LinearVelocity kDriveMaxSpeed = MetersPerSecond.of(5);
-        public static final LinearVelocity kDriveSpeed = MetersPerSecond.of(5);
-        public static final LinearVelocity kDriveSlowSpeed = MetersPerSecond.of(1.5);
-
         public static final AngularVelocity kTurnMaxSpeed = RadiansPerSecond.of(5 * Math.PI);
-        public static final AngularVelocity kTurnSpeed = RadiansPerSecond.of(3 * Math.PI);
-        public static final AngularVelocity kTurnSlowSpeed = RadiansPerSecond.of(1 * Math.PI);
+
+        public static final ChassisSpeeds kTeleOpSpeeds =
+                new ChassisSpeeds(MetersPerSecond.of(5), MetersPerSecond.of(1.5), RadiansPerSecond.of(3 * Math.PI), RadiansPerSecond.of(1 * Math.PI));
+        public static final ChassisSpeeds kDemoSpeeds =
+                new ChassisSpeeds(MetersPerSecond.of(2), MetersPerSecond.of(0.5), RadiansPerSecond.of(Math.PI / 2), RadiansPerSecond.of(Math.PI / 4));
 
         public static final Angle kAllowedTurnError = Radians.of(0.1);
 
@@ -140,6 +142,10 @@ public class Constants {
         public static final Mass kRobotMass = Kilograms.of(50);
         public static final MomentOfInertia kRobotMOI = KilogramSquareMeters.of(1.29);
 
+        public static final PIDConstants kDriveConstants = new PIDConstants(1.5, 0, 0);
+        public static final PIDConstants kTurnConstants = new PIDConstants(0.5, 0, 0.02);
+        public static final PPHolonomicDriveController kHolonomicController = new PPHolonomicDriveController(kDriveConstants, kTurnConstants);
+
         public static final SwerveModuleVelocity[] kLockStates =
                 new SwerveModuleVelocity[] {
                     new SwerveModuleVelocity(0, new Rotation2d(Math.PI / 4)),
@@ -147,18 +153,18 @@ public class Constants {
                     new SwerveModuleVelocity(0, new Rotation2d(-Math.PI / 4)),
                     new SwerveModuleVelocity(0, new Rotation2d(Math.PI / 4))
                 };
+
+        public static final RobotConfig kRobotConfig = new RobotConfig(kRobotMass, kRobotMOI, SwerveModuleConstants.kModuleConfig, kTrackWidth);
     }
 
     public static final class SwerveModuleConstants {
         public static final Distance kWheelDiameter = Inches.of(3.75);
 
-        public static final LinearVelocity kMaxSpeed = MetersPerSecond.of(30);
-        public static final LinearVelocity kAllowedDriveError = MetersPerSecond.of(0.001);
+        public static final LinearVelocity kMaxSpeed = MetersPerSecond.of(5);
         public static final LinearVelocity kMaxResistanceThreshold = MetersPerSecond.of(0.07);
 
         public static final Distance kAllowedPositionError = Meters.of(0.001);
-        public static final Distance kPositionResetOffset = Meters.of(0.05);
-        public static final Distance kPositionCorrectionRate = Meters.of(0.0002);
+        public static final Distance kPositionCorrectionRate = Meters.of(0.00005);
 
         public static final Angle kAllowedTurnError = Radians.of(0.03);
 
@@ -184,11 +190,21 @@ public class Constants {
         public static final MotorPreset kPresetKrakenX60 = new MotorPreset(DCMotor.getKrakenX60(1), 0.005);
         public static final MotorPreset kPresetKrakenX44 = new MotorPreset(DCMotor.getKrakenX44(1), 0.005);
 
+        public static final MotorPreset kTurnMotor = kPresetNEO;
+        public static final MotorPreset kDriveMotor = kPresetNEO;
+
         public static final SwerveModuleGains kSparkMaxGains =
-                new SwerveModuleGains(new Gains(0.3, 0.0001, 0.1), new Gains(0.0001, 0.0000005, 0.0001), 0.00215, new Gains(2, 0.00005, 1));
+                new SwerveModuleGains(
+                        new PIDConstants(0.3, 0.0001, 0.1), new PIDConstants(0.0001, 0.0000005, 0.0001), 0.00215, new PIDConstants(2, 0.00005, 1));
 
         public static final SwerveModuleGains kTalonFXGains =
-                new SwerveModuleGains(new Gains(1, 0, 1), new Gains(0.05, 0, 1), 0.2, new Gains(4, 0, 12));
+                new SwerveModuleGains(new PIDConstants(1, 0, 1), new PIDConstants(0.05, 0, 1), 0.2, new PIDConstants(4, 0, 12));
+
+        public static final ModuleConfig kModuleConfig = new ModuleConfig(kWheelDiameter.div(2), kMaxSpeed, 1, kDriveMotor.motor, Amps.of(40), 1);
+    }
+
+    public static class OdometryConstants {
+        public static final Time kOdometryPeriod = Milliseconds.of(5);
     }
 
     public static class CANConstants {

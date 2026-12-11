@@ -22,34 +22,42 @@ public class OdometryIOReal implements OdometryIO {
                 new SwerveDrivePoseEstimator(DriveConstants.kDriveKinematics, pigeon.getRotation2d(), swerve.getPositions(), new Pose2d());
     }
 
-    public void periodic() {
+    @Override
+    public void update() {
         poseEstimator.update(getHeading(), swerve.getPositions());
     }
 
+    @Override
     public String getName() {
         return "Odometry";
     }
 
+    @Override
     public void setHeading(Rotation2d heading) {
         pigeon.setYaw(heading.getDegrees());
     }
 
+    @Override
     public void resetHeading() {
         pigeon.setYaw(0);
     }
 
+    @Override
     public void setPose(Pose2d pose) {
         poseEstimator.resetPosition(pigeon.getRotation2d(), swerve.getPositions(), pose);
     }
 
+    @Override
     public Rotation2d getHeading() {
         return pigeon.getRotation2d();
     }
 
+    @Override
     public Pose2d getPose() {
         return poseEstimator.getEstimatedPosition();
     }
 
+    @Override
     public Acceleration2d getAcceleration() {
         return new Acceleration2d(pigeon.getAccelerationX().getValue(), pigeon.getAccelerationY().getValue());
     }

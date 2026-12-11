@@ -1,0 +1,19 @@
+
+
+
+
+    
+
+    @Autonomous(group = "Test Group 1", name = "Test Auto 1")
+    public class TestAuto1 extends AutoMode {
+        public TestAuto1() {
+            super.path = new PathPlannerAuto("test_auto_1");
+        }
+    }
+
+    @Autonomous(group = "Test Group 2", name = "Test Auto 2")
+    public class TestAuto2 extends AutoMode {
+        public TestAuto2() {
+            super.path = new PathPlannerAuto("test_auto_2");
+        }
+    }

@@ -4,62 +4,25 @@
 
 package frc.robot;
 
-import org.littletonrobotics.junction.LoggedRobot;
+import org.littletonrobotics.junction.LoggedOpModeRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.wpilib.command2.CommandScheduler;
 
-public class Robot extends LoggedRobot {
-    private final RobotContainer robotContainer;
+public class Robot extends LoggedOpModeRobot {
+    public final RobotContainer container;
 
     public Robot() {
         Logger.addDataReceiver(new WPILOGWriter("/home/systemcore/logs/"));
         Logger.addDataReceiver(new NT4Publisher());
-
         Logger.start();
 
-        robotContainer = new RobotContainer();
+        container = new RobotContainer();
     }
 
     @Override
     public void robotPeriodic() {
         CommandScheduler.getInstance().run();
     }
-
-    @Override
-    public void autonomousInit() {
-        robotContainer.swerve.setBrake();
-    }
-
-    @Override
-    public void autonomousPeriodic() {}
-
-    @Override
-    public void teleopInit() {
-        robotContainer.swerve.setBrake();
-    }
-
-    @Override
-    public void teleopPeriodic() {}
-
-    @Override
-    public void disabledInit() {
-        robotContainer.swerve.setCoast();
-    }
-
-    @Override
-    public void disabledPeriodic() {}
-
-    @Override
-    public void utilityInit() {}
-
-    @Override
-    public void utilityPeriodic() {}
-
-    @Override
-    public void simulationInit() {}
-
-    @Override
-    public void simulationPeriodic() {}
 }

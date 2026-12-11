@@ -1,5 +1,6 @@
 package frc.robot.subsystems.drive;
 
+import com.pathplanner.lib.util.DriveFeedforwards;
 import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.subsystems.drive.SwerveModule.SwerveModule;
@@ -26,22 +27,26 @@ public class Swerve extends SubsystemBase {
 
     @Override
     public void periodic() {
-        Logger.recordOutput(getName() + "/CurrentState", getStates());
+        Logger.recordOutput(getName() + "/CurrentVelocities", getVelocities());
     }
 
-    public void setStates(SwerveModuleVelocity[] moduleStates) {
+    public void setVelocities(SwerveModuleVelocity[] moduleStates) {
         moduleStates = SwerveDriveKinematics.desaturateWheelVelocities(moduleStates, SwerveModuleConstants.kMaxSpeed);
         moduleFL.setState(moduleStates[0]);
         moduleFR.setState(moduleStates[1]);
         moduleBL.setState(moduleStates[2]);
         moduleBR.setState(moduleStates[3]);
 
-        Logger.recordOutput(getName() + "/TargetState", moduleStates);
+        Logger.recordOutput(getName() + "/TargetVelocities", moduleStates);
     }
 
-    public void setStates(ChassisVelocities chassisVelocities) {
+    public void setVelocities(ChassisVelocities chassisVelocities) {
         SwerveModuleVelocity[] moduleStates = DriveConstants.kDriveKinematics.toSwerveModuleVelocities(chassisVelocities);
-        setStates(moduleStates);
+        setVelocities(moduleStates);
+    }
+
+    public void setAutoVelocities(ChassisVelocities chassisVelocities, DriveFeedforwards driveFeedforwards) {
+        setVelocities(chassisVelocities);
     }
 
     private void applyToAll(Consumer<SwerveModule> call) {
@@ -55,25 +60,35 @@ public class Swerve extends SubsystemBase {
         applyToAll(SwerveModule::updatePosition);
     }
 
-    public void holdPosition() {
+    public void holdPositions() {
         applyToAll(SwerveModule::holdPosition);
     }
 
     public void lockWheels() {
-        setStates(DriveConstants.kLockStates);
-        holdPosition();
+        setVelocities(DriveConstants.kLockStates);
+        holdPositions();
     }
 
     public void resetEncoders() {
         applyToAll(SwerveModule::resetEncoder);
     }
 
-    public void setBrake() {
-        applyToAll(SwerveModule::setBrake);
+    public void setDriveBraked(boolean isBraked) {
+        if (isBraked) applyToAll(SwerveModule::setDriveBrake);
+        else applyToAll(SwerveModule::setDriveCoast);
     }
 
-    public void setCoast() {
-        applyToAll(SwerveModule::setCoast);
+    public void setTurnBraked(boolean isBraked) {
+        if (isBraked) applyToAll(SwerveModule::setTurnBrake);
+        else applyToAll(SwerveModule::setTurnCoast);
+    }
+
+    public void stopDrive() {
+        applyToAll(SwerveModule::stopDrive);
+    }
+
+    public void stopTurn() {
+        applyToAll(SwerveModule::stopTurn);
     }
 
     public void stop() {
@@ -86,13 +101,13 @@ public class Swerve extends SubsystemBase {
         };
     }
 
-    public SwerveModuleVelocity[] getStates() {
+    public SwerveModuleVelocity[] getVelocities() {
         return new SwerveModuleVelocity[] {
             moduleFL.getModuleVelocity(), moduleFR.getModuleVelocity(), moduleBL.getModuleVelocity(), moduleBR.getModuleVelocity()
         };
     }
 
     public ChassisVelocities getChassisVelocities() {
-        return DriveConstants.kDriveKinematics.toChassisVelocities(getStates());
+        return DriveConstants.kDriveKinematics.toChassisVelocities(getVelocities());
     }
 }

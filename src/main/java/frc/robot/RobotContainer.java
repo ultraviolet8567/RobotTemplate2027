@@ -1,28 +1,34 @@
 package frc.robot;
 
+import com.pathplanner.lib.auto.AutoBuilder;
 import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.OIConstants;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.commands.ManualTeleOp;
 import frc.robot.commands.Rumble;
-import frc.robot.subsystems.drive.Autos;
 import frc.robot.subsystems.drive.Odometry.Odometry;
 import frc.robot.subsystems.drive.Odometry.OdometryIOReal;
+import frc.robot.subsystems.drive.Odometry.OdometryIOSim;
 import frc.robot.subsystems.drive.Swerve;
 import frc.robot.subsystems.drive.SwerveModule.SwerveModuleIOSim;
 import frc.robot.subsystems.drive.SwerveModule.SwerveModuleIOSparkMax;
+import frc.robot.util.Data.ChassisSpeeds;
 import org.wpilib.command2.InstantCommand;
 import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.GenericHID.RumbleType;
+import org.wpilib.driverstation.MatchState;
 import org.wpilib.framework.RobotBase;
+import org.wpilib.math.geometry.Translation2d;
 
 public class RobotContainer {
     public final Swerve swerve;
     public final Odometry odometry;
-    public final Autos autos;
 
     public static final CommandXboxController driver = new CommandXboxController(Constants.OIConstants.kDriverControllerPort);
     public static final CommandXboxController operator = new CommandXboxController(Constants.OIConstants.kOperatorControllerPort);
+
+    private ChassisSpeeds driveSpeeds = DriveConstants.kTeleOpSpeeds;
 
     public RobotContainer() {
         if (RobotBase.isSimulation()) {
@@ -32,6 +38,7 @@ public class RobotContainer {
                             new SwerveModuleIOSim(DriveConstants.kModuleFR, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO),
                             new SwerveModuleIOSim(DriveConstants.kModuleBL, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO),
                             new SwerveModuleIOSim(DriveConstants.kModuleBR, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO));
+            odometry = new Odometry(new OdometryIOSim(swerve));
         } else {
             swerve =
                     new Swerve(
@@ -39,10 +46,23 @@ public class RobotContainer {
                             new SwerveModuleIOSparkMax(DriveConstants.kModuleFR),
                             new SwerveModuleIOSparkMax(DriveConstants.kModuleBL),
                             new SwerveModuleIOSparkMax(DriveConstants.kModuleBR));
+            odometry = new Odometry(new OdometryIOReal(swerve));
         }
 
-        odometry = new Odometry(new OdometryIOReal(swerve));
-        autos = new Autos();
+        AutoBuilder.configure(
+                odometry::getPose,
+                odometry::setPose,
+                swerve::getChassisVelocities,
+                swerve::setAutoVelocities,
+                DriveConstants.kHolonomicController,
+                DriveConstants.kRobotConfig,
+                () -> {
+                    if (MatchState.getAlliance().isPresent()) {
+                        return MatchState.getAlliance().get() == Alliance.RED;
+                    }
+                    return false;
+                },
+                swerve);
 
         configureAutos();
         configureBindings();
@@ -55,20 +75,18 @@ public class RobotContainer {
                 new ManualTeleOp(
                         swerve,
                         odometry,
-                        driver,
-                        () -> driver.rightBumper().getAsBoolean() ? DriveConstants.kDriveSlowSpeed : DriveConstants.kDriveSpeed,
-                        () -> driver.rightBumper().getAsBoolean() ? DriveConstants.kTurnSlowSpeed : DriveConstants.kTurnSpeed));
-        driver.rightBumper()
-                .whileTrue(new Rumble(driver, RumbleType.LEFT_RUMBLE, OIConstants.kRumbleStrength))
-                .whileTrue(new Rumble(driver, RumbleType.RIGHT_RUMBLE, OIConstants.kRumbleStrength));
+                        () -> (new Translation2d(driver.getLeftX(), driver.getLeftY())),
+                        () -> (new Translation2d(driver.getRightX(), driver.getRightY())),
+                        () -> (driver.x().getAsBoolean()),
+                        () -> (driver.leftBumper().getAsBoolean()),
+                        () -> (driver.rightBumper().getAsBoolean()),
+                        () -> (driveSpeeds)));
+        driver.rightBumper().whileTrue(new Rumble(driver, RumbleType.RIGHT_RUMBLE, OIConstants.kRumbleStrength));
+        driver.leftBumper().whileTrue(new Rumble(driver, RumbleType.LEFT_RUMBLE, OIConstants.kRumbleStrength));
         driver.menu().onTrue(new InstantCommand(() -> odometry.resetHeading()));
     }
 
-    public static CommandXboxController getDriver() {
-        return driver;
-    }
-
-    public static CommandXboxController getOperator() {
-        return operator;
+    public void setDriveSpeeds(ChassisSpeeds speeds) {
+        driveSpeeds = speeds;
     }
 }

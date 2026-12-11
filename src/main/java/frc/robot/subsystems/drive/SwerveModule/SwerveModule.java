@@ -23,7 +23,7 @@ public class SwerveModule extends SubsystemBase {
         System.out.println("[Init] Creating " + io.getName());
         this.io = io;
         updatePosition();
-        setRotation(getRotation());
+        targetRotation(getRotation());
     }
 
     @Override
@@ -46,9 +46,6 @@ public class SwerveModule extends SubsystemBase {
     }
 
     public void setVelocity(LinearVelocity velocity) {
-        if (velocity.isNear(getVelocity(), SwerveModuleConstants.kAllowedDriveError)) {
-            return;
-        }
         io.setVelocity(velocity);
     }
 
@@ -57,11 +54,16 @@ public class SwerveModule extends SubsystemBase {
             io.stopDrive();
         } else {
             io.setPosition(position);
+            targetPosition(MathHelper.moveToward(position, getPosition(), SwerveModuleConstants.kPositionCorrectionRate));
         }
     }
 
     public void updatePosition() {
-        targetPosition = io.getPosition();
+        targetPosition(io.getPosition());
+    }
+
+    public void targetPosition(Distance position) {
+        targetPosition = position;
     }
 
     public void targetRotation(Rotation2d rotation) {
@@ -76,12 +78,28 @@ public class SwerveModule extends SubsystemBase {
         io.resetEncoder();
     }
 
-    public void setBrake() {
-        io.setBrake();
+    public void setDriveBrake() {
+        io.setDriveBraked(true);
     }
 
-    public void setCoast() {
-        io.setCoast();
+    public void setTurnBrake() {
+        io.setTurnBraked(true);
+    }
+
+    public void setDriveCoast() {
+        io.setDriveBraked(true);
+    }
+
+    public void setTurnCoast() {
+        io.setTurnBraked(false);
+    }
+
+    public void stopDrive() {
+        io.stopDrive();
+    }
+
+    public void stopTurn() {
+        io.stopTurn();
     }
 
     public void stop() {
