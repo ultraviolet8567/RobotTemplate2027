@@ -1,7 +1,6 @@
 package frc.robot.opmodes;
 
 import com.pathplanner.lib.commands.PathPlannerAuto;
-import org.wpilib.command2.CommandScheduler;
 import org.wpilib.opmode.PeriodicOpMode;
 
 public class AutoMode extends PeriodicOpMode {
@@ -12,6 +11,6 @@ public class AutoMode extends PeriodicOpMode {
         if (path == null) {
             return;
         }
-        CommandScheduler.getInstance().schedule(path);
+        // Scheduler.getDefault().schedule(path);
     }
 }

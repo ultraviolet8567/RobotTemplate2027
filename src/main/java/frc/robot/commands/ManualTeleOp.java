@@ -9,8 +9,14 @@ import frc.robot.subsystems.drive.Odometry.Odometry;
 import frc.robot.subsystems.drive.Swerve;
 import frc.robot.util.Data.ChassisSpeeds;
 import frc.robot.util.MathHelper;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Trigger;
+import org.wpilib.command3.button.CommandXboxController;
+import org.wpilib.driverstation.GenericHID.RumbleType;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
@@ -18,96 +24,104 @@ import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.LinearVelocity;
 
-public class ManualTeleOp implements Command {
+public class ManualTeleOp implements CustomCommand {
     private final Swerve swerve;
     private final Odometry odometry;
-    private final Supplier<Translation2d> driveStick, turnStick;
-    private final Supplier<Boolean> lockWheels, setpointTurning, slowMode;
-    private final Supplier<ChassisSpeeds> driveSpeeds;
+    private final Supplier<Translation2d> driveControl, turnControl;
+    private final Supplier<Boolean> lockControl, setpointControl, slowControl;
+    private final Supplier<ChassisSpeeds> speedControl;
     private final PIDController driveController, turnController;
+    private final Trigger leftRumble, rightRumble;
 
     public ManualTeleOp(
+            CommandXboxController controller,
             Swerve swerve,
             Odometry odometry,
-            Supplier<Translation2d> driveStick,
-            Supplier<Translation2d> turnStick,
-            Supplier<Boolean> lockWheels,
-            Supplier<Boolean> setpointTurning,
-            Supplier<Boolean> slowMode,
-            Supplier<ChassisSpeeds> driveSpeeds) {
+            Supplier<Translation2d> driveControl,
+            Supplier<Translation2d> turnControl,
+            Supplier<Boolean> lockControl,
+            Supplier<Boolean> setpointControl,
+            Supplier<Boolean> slowControl,
+            Supplier<ChassisSpeeds> speedControl) {
+
         this.swerve = swerve;
         this.odometry = odometry;
 
-        this.driveStick = driveStick;
-        this.turnStick = turnStick;
+        this.driveControl = driveControl;
+        this.turnControl = turnControl;
 
-        this.lockWheels = lockWheels;
-        this.setpointTurning = setpointTurning;
-        this.slowMode = slowMode;
+        this.lockControl = lockControl;
+        this.setpointControl = setpointControl;
+        this.slowControl = slowControl;
 
-        this.driveSpeeds = driveSpeeds;
+        this.speedControl = speedControl;
 
         this.driveController =
                 new PIDController(DriveConstants.kDriveConstants.kP, DriveConstants.kDriveConstants.kI, DriveConstants.kDriveConstants.kD);
         this.turnController = new PIDController(DriveConstants.kTurnConstants.kP, DriveConstants.kTurnConstants.kI, DriveConstants.kTurnConstants.kD);
+
+        this.leftRumble = new Trigger(setpointEnabled());
+        this.rightRumble = new Trigger(slowEnabled());
+
+        leftRumble.whileTrue(new Rumble(controller, RumbleType.LEFT_RUMBLE, OIConstants.kRumbleStrength).getCommand("Left Rumble"));
+        rightRumble.whileTrue(new Rumble(controller, RumbleType.RIGHT_RUMBLE, OIConstants.kRumbleStrength).getCommand("Right Rumble"));
     }
 
     @Override
     public void execute() {
-        Translation2d driveControl = driveStick.get();
-        Translation2d turnControl = turnStick.get();
+        Translation2d drive = driveControl.get();
+        Translation2d turn = turnControl.get();
 
-        Logger.recordOutput("Control/Drive", driveControl);
-        Logger.recordOutput("Control/Turn", turnControl);
+        Logger.recordOutput("Control/drive", drive);
+        Logger.recordOutput("Control/turnVelocity", turn);
 
-        ChassisSpeeds speedControl = driveSpeeds.get();
-        LinearVelocity drive = speedControl.driveSpeed();
-        AngularVelocity turn = speedControl.turnSpeed();
-        if (slowMode.get()) {
-            drive = speedControl.driveSpeedSlow();
-            turn = speedControl.turnSpeedSlow();
+        ChassisSpeeds speed = speedControl.get();
+        LinearVelocity driveVelocity = speed.driveSpeed();
+        AngularVelocity turnVelocity = speed.turnSpeed();
+        if (slowEnabled().getAsBoolean()) {
+            driveVelocity = speed.driveSpeedSlow();
+            turnVelocity = speed.turnSpeedSlow();
         }
 
         Rotation2d heading = odometry.getHeading();
 
-        if (Math.abs(driveControl.getX()) < OIConstants.kDeadband) driveControl = new Translation2d(0, driveControl.getY());
-        if (Math.abs(driveControl.getY()) < OIConstants.kDeadband) driveControl = new Translation2d(driveControl.getX(), 0);
+        if (Math.abs(drive.getX()) < OIConstants.kDeadband) drive = new Translation2d(0, drive.getY());
+        if (Math.abs(drive.getY()) < OIConstants.kDeadband) drive = new Translation2d(drive.getX(), 0);
 
-        if (Math.abs(turnControl.getX()) < OIConstants.kDeadband) turnControl = new Translation2d(0, turnControl.getY());
-        if (Math.abs(turnControl.getY()) < OIConstants.kDeadband) turnControl = new Translation2d(turnControl.getX(), 0);
+        if (Math.abs(turn.getX()) < OIConstants.kDeadband) turn = new Translation2d(0, turn.getY());
+        if (Math.abs(turn.getY()) < OIConstants.kDeadband) turn = new Translation2d(turn.getX(), 0);
 
-        double turnVel = turnControl.getY();
+        double turnVel = turn.getY();
 
-        if (setpointTurning.get() && turnControl.getAngle().isPresent()) {
+        if (setpointEnabled().getAsBoolean()) {
             turnVel = 0;
 
-            Rotation2d error = MathHelper.minDist360(heading, turnControl.getAngle().get());
+            Rotation2d error = MathHelper.minDist360(heading, turn.getAngle().get());
             if (Math.abs(error.getRadians()) > DriveConstants.kAllowedTurnError.abs(Radians)) {
-                double strength = turnControl.getNorm();
+                double strength = turn.getNorm();
                 turnVel = turnController.calculate(error.getRadians(), 0) * strength;
 
                 Logger.recordOutput("Control/Strength", strength);
             }
         }
 
-        if (driveControl.getAngle().isPresent())
-            driveControl = new Translation2d(Math.clamp(Math.pow(driveControl.getNorm(), 3.0), -1, 1), driveControl.getAngle().get());
+        if (drive.getAngle().isPresent()) drive = new Translation2d(Math.clamp(Math.pow(drive.getNorm(), 3.0), -1, 1), drive.getAngle().get());
 
-        drive = MathHelper.clamp(drive, DriveConstants.kDriveMaxSpeed.unaryMinus(), DriveConstants.kDriveMaxSpeed);
-        turn = MathHelper.clamp(turn, DriveConstants.kTurnMaxSpeed.unaryMinus(), DriveConstants.kTurnMaxSpeed);
+        driveVelocity = MathHelper.clamp(driveVelocity, DriveConstants.kDriveMaxSpeed.unaryMinus(), DriveConstants.kDriveMaxSpeed);
+        turnVelocity = MathHelper.clamp(turnVelocity, DriveConstants.kTurnMaxSpeed.unaryMinus(), DriveConstants.kTurnMaxSpeed);
 
-        if (lockWheels.get()) {
+        if (lockControl.get()) {
             swerve.lockWheels();
             return;
         }
 
         boolean hold =
-                driveControl.getNorm() == 0
-                        && turnControl.getNorm() == 0
+                drive.getNorm() == 0
+                        && turn.getNorm() == 0
                         && MathHelper.chassisVelocity(swerve.getChassisVelocities()).compareTo(SwerveModuleConstants.kMaxResistanceThreshold) < 0;
 
         Logger.recordOutput("Control/Hold?", hold);
-        Logger.recordOutput("Control/DriveSpeed", drive);
+        Logger.recordOutput("Control/DriveSpeed", driveVelocity);
 
         if (hold) {
             swerve.holdPositions();
@@ -116,7 +130,7 @@ public class ManualTeleOp implements Command {
         swerve.updatePositions();
 
         ChassisVelocities chassisVelocities =
-                new ChassisVelocities(drive.times(driveControl.getX()), drive.times(driveControl.getY()), turn.times(turnVel));
+                new ChassisVelocities(driveVelocity.times(drive.getX()), driveVelocity.times(drive.getY()), turnVelocity.times(turnVel));
 
         if (DriveConstants.fieldOriented) chassisVelocities = chassisVelocities.toRobotRelative(heading);
 
@@ -130,5 +144,18 @@ public class ManualTeleOp implements Command {
     @Override
     public void end() {
         swerve.stop();
+    }
+
+    public BooleanSupplier setpointEnabled() {
+        return () -> (setpointControl.get() && turnControl.get().getAngle().isPresent());
+    }
+
+    public BooleanSupplier slowEnabled() {
+        return () -> (slowControl.get());
+    }
+
+    @Override
+    public Command getCommand(Mechanism mech, String name) {
+        return mech.runRepeatedly(this::execute).whenExited(this::end).named(name);
     }
 }

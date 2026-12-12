@@ -1,37 +1,31 @@
 package frc.robot.subsystems.drive;
 
-import com.pathplanner.lib.util.DriveFeedforwards;
 import frc.robot.Constants.DriveConstants;
-import frc.robot.Constants.OIConstants;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.commands.ManualTeleOp;
+import frc.robot.commands.Rumble;
 import frc.robot.subsystems.drive.Odometry.Odometry;
 import frc.robot.subsystems.drive.SwerveModule.SwerveModule;
 import frc.robot.subsystems.drive.SwerveModule.SwerveModuleIO;
 import frc.robot.util.Data.ChassisSpeeds;
-import frc.robot.util.MathHelper;
-
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
-import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
-import org.wpilib.units.measure.AngularVelocity;
-import org.wpilib.units.measure.LinearVelocity;
 
 public class Swerve implements Mechanism {
     private final SwerveModule moduleFL, moduleBL, moduleFR, moduleBR;
 
     private ManualTeleOp manualTeleOp;
+    private Rumble leftRumble, rightRumble;
 
-    public Swerve(Odometry odometry,SwerveModuleIO moduleFL, SwerveModuleIO moduleFR, SwerveModuleIO moduleBL, SwerveModuleIO moduleBR) {
+    public Swerve(SwerveModuleIO moduleFL, SwerveModuleIO moduleFR, SwerveModuleIO moduleBL, SwerveModuleIO moduleBR) {
         System.out.println("[Init] Creating Swerve");
 
         this.moduleFL = new SwerveModule(moduleFL);
@@ -40,20 +34,19 @@ public class Swerve implements Mechanism {
         this.moduleBR = new SwerveModule(moduleBR);
     }
 
-    public void initCommands(Odometry odometry,Supplier<Translation2d> driveStick,
+    public void initCommands(
+            CommandXboxController controller,
+            Odometry odometry,
+            Supplier<Translation2d> driveStick,
             Supplier<Translation2d> turnStick,
             Supplier<Boolean> lockWheels,
             Supplier<Boolean> setpointTurning,
             Supplier<Boolean> slowMode,
             Supplier<ChassisSpeeds> driveSpeeds) {
 
-        manualTeleOp = new ManualTeleOp(this,odometry,driveStick,turnStick, lockWheels,setpointTurning,slowMode,driveSpeeds);
-    }
+        manualTeleOp = new ManualTeleOp(controller, this, odometry, driveStick, turnStick, lockWheels, setpointTurning, slowMode, driveSpeeds);
 
-    public Command manualTeleOpCommand(Odometry odometry) {
-        return run(coroutine -> {
-            
-        }).named("SwervePeriodic");
+        setDefaultCommand(manualTeleOp.getCommand(this, "SwervePeriodic"));
     }
 
     public void setVelocities(SwerveModuleVelocity[] moduleStates) {
@@ -69,10 +62,6 @@ public class Swerve implements Mechanism {
     public void setVelocities(ChassisVelocities chassisVelocities) {
         SwerveModuleVelocity[] moduleStates = DriveConstants.kDriveKinematics.toSwerveModuleVelocities(chassisVelocities);
         setVelocities(moduleStates);
-    }
-
-    public void setAutoVelocities(ChassisVelocities chassisVelocities, DriveFeedforwards driveFeedforwards) {
-        setVelocities(chassisVelocities);
     }
 
     private void applyToAll(Consumer<SwerveModule> call) {
