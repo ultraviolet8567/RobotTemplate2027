@@ -7,14 +7,14 @@ import org.wpilib.opmode.Teleop;
 
 @Teleop(name = "Demo Mode")
 public class DemoMode extends PeriodicOpMode {
-    private final Robot robot;
+  private final Robot robot;
 
-    public DemoMode(Robot robot) {
-        this.robot = robot;
-    }
+  public DemoMode(Robot robot) {
+    this.robot = robot;
+  }
 
-    @Override
-    public void start() {
-        robot.container.setDriveSpeeds(DriveConstants.kDemoSpeeds);
-    }
+  @Override
+  public void start() {
+    robot.container.setDriveSpeeds(DriveConstants.kDemoSpeeds);
+  }
 }

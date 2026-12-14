@@ -109,7 +109,7 @@ tasks.withType(JavaCompile) {
 
 spotless {
 	java {
-		googleJavaFormat().aosp().maxLineLength(150)
+		googleJavaFormat().maxLineLength(200)
 	}
 	groovyGradle {
 		target fileTree('.') {

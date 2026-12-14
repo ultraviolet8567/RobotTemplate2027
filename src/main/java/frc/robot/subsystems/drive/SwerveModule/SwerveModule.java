@@ -6,8 +6,8 @@ import static org.wpilib.units.Units.MetersPerSecond;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.util.MathHelper;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Scheduler;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
@@ -15,131 +15,127 @@ import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.LinearVelocity;
 
 public class SwerveModule implements Mechanism {
-    private final SwerveModuleIO io;
+  private final SwerveModuleIO io;
 
-    private Rotation2d targetRotation = new Rotation2d();
-    private Distance targetPosition = Meters.zero();
+  private Rotation2d targetRotation = new Rotation2d();
+  private Distance targetPosition = Meters.zero();
 
-    public SwerveModule(SwerveModuleIO io) {
-        System.out.println("[Init] Creating " + io.getName());
-        this.io = io;
-        updatePosition();
-        targetRotation(getRotation());
+  public SwerveModule(SwerveModuleIO io) {
+    System.out.println("[Init] Creating " + io.getName());
+    this.io = io;
+    updatePosition();
+    targetRotation(getRotation());
 
-        setDefaultCommand(periodicCommand());
+    Scheduler.getDefault().addPeriodic(this::periodic);
+  }
+
+  public void periodic() {
+    if (MathHelper.atAngle(getRotation(), getAbsoluteRotation(), SwerveModuleConstants.kAllowedTurnError)) {
+      resetEncoder();
     }
+    setRotation(targetRotation);
 
-    public Command periodicCommand() {
-        return run(coroutine -> periodic()).named("SwerveModulePeriodic");
+    Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/TargetPosition", targetPosition);
+    Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/CurrentPosition", io.getPosition());
+  }
+
+  public void setRotation(Rotation2d rotation) {
+    if (MathHelper.atAngle(getRotation(), rotation, SwerveModuleConstants.kAllowedTurnError)) {
+      io.stopTurn();
+    } else {
+      io.setRotation(rotation);
     }
+  }
 
-    public void periodic() {
-        if (MathHelper.atAngle(getRotation(), getAbsoluteRotation(), SwerveModuleConstants.kAllowedTurnError)) {
-            resetEncoder();
-        }
-        setRotation(targetRotation);
+  public void setVelocity(LinearVelocity velocity) {
+    io.setVelocity(velocity);
+  }
 
-        Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/TargetPosition", targetPosition);
-        Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/CurrentPosition", io.getPosition());
+  public void setPosition(Distance position) {
+    if (position.isNear(getPosition(), SwerveModuleConstants.kAllowedPositionError)) {
+      io.stopDrive();
+    } else {
+      io.setPosition(position);
+      targetPosition(MathHelper.moveToward(position, getPosition(), SwerveModuleConstants.kPositionCorrectionRate));
     }
+  }
 
-    public void setRotation(Rotation2d rotation) {
-        if (MathHelper.atAngle(getRotation(), rotation, SwerveModuleConstants.kAllowedTurnError)) {
-            io.stopTurn();
-        } else {
-            io.setRotation(rotation);
-        }
-    }
+  public void updatePosition() {
+    targetPosition(io.getPosition());
+  }
 
-    public void setVelocity(LinearVelocity velocity) {
-        io.setVelocity(velocity);
-    }
+  public void targetPosition(Distance position) {
+    targetPosition = position;
+  }
 
-    public void setPosition(Distance position) {
-        if (position.isNear(getPosition(), SwerveModuleConstants.kAllowedPositionError)) {
-            io.stopDrive();
-        } else {
-            io.setPosition(position);
-            targetPosition(MathHelper.moveToward(position, getPosition(), SwerveModuleConstants.kPositionCorrectionRate));
-        }
-    }
+  public void targetRotation(Rotation2d rotation) {
+    targetRotation = rotation;
+  }
 
-    public void updatePosition() {
-        targetPosition(io.getPosition());
-    }
+  public void holdPosition() {
+    setPosition(targetPosition);
+  }
 
-    public void targetPosition(Distance position) {
-        targetPosition = position;
-    }
+  public void resetEncoder() {
+    io.resetEncoder();
+  }
 
-    public void targetRotation(Rotation2d rotation) {
-        targetRotation = rotation;
-    }
+  public void setDriveBrake() {
+    io.setDriveBraked(true);
+  }
 
-    public void holdPosition() {
-        setPosition(targetPosition);
-    }
+  public void setTurnBrake() {
+    io.setTurnBraked(true);
+  }
 
-    public void resetEncoder() {
-        io.resetEncoder();
-    }
+  public void setDriveCoast() {
+    io.setDriveBraked(true);
+  }
 
-    public void setDriveBrake() {
-        io.setDriveBraked(true);
-    }
+  public void setTurnCoast() {
+    io.setTurnBraked(false);
+  }
 
-    public void setTurnBrake() {
-        io.setTurnBraked(true);
-    }
+  public void stopDrive() {
+    io.stopDrive();
+  }
 
-    public void setDriveCoast() {
-        io.setDriveBraked(true);
-    }
+  public void stopTurn() {
+    io.stopTurn();
+  }
 
-    public void setTurnCoast() {
-        io.setTurnBraked(false);
-    }
+  public void stop() {
+    io.stopDrive();
+    io.stopTurn();
+  }
 
-    public void stopDrive() {
-        io.stopDrive();
-    }
+  public void setState(SwerveModuleVelocity state) {
+    state = state.optimize(getRotation()).cosineScale(getRotation());
+    setVelocity(MetersPerSecond.of(state.velocity));
+    targetRotation(state.angle);
+  }
 
-    public void stopTurn() {
-        io.stopTurn();
-    }
+  public Rotation2d getRotation() {
+    return io.getRotation();
+  }
 
-    public void stop() {
-        io.stopDrive();
-        io.stopTurn();
-    }
+  public Rotation2d getAbsoluteRotation() {
+    return io.getAbsoluteRotation();
+  }
 
-    public void setState(SwerveModuleVelocity state) {
-        state = state.optimize(getRotation()).cosineScale(getRotation());
-        setVelocity(MetersPerSecond.of(state.velocity));
-        targetRotation(state.angle);
-    }
+  public LinearVelocity getVelocity() {
+    return io.getVelocity();
+  }
 
-    public Rotation2d getRotation() {
-        return io.getRotation();
-    }
+  public Distance getPosition() {
+    return io.getPosition();
+  }
 
-    public Rotation2d getAbsoluteRotation() {
-        return io.getAbsoluteRotation();
-    }
+  public SwerveModuleVelocity getModuleVelocity() {
+    return new SwerveModuleVelocity(getVelocity(), getRotation());
+  }
 
-    public LinearVelocity getVelocity() {
-        return io.getVelocity();
-    }
-
-    public Distance getPosition() {
-        return io.getPosition();
-    }
-
-    public SwerveModuleVelocity getModuleVelocity() {
-        return new SwerveModuleVelocity(getVelocity(), getRotation());
-    }
-
-    public SwerveModulePosition getModulePosition() {
-        return new SwerveModulePosition(getPosition(), getRotation());
-    }
+  public SwerveModulePosition getModulePosition() {
+    return new SwerveModulePosition(getPosition(), getRotation());
+  }
 }

@@ -30,128 +30,108 @@ import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.LinearVelocity;
 
 public class SwerveModuleIOTalonFX implements SwerveModuleIO {
-    private final TalonFX driveMotor, turnMotor;
-    private final TalonFXConfiguration driveConfig, turnConfig;
-    private final CANcoder absoluteEncoder;
-    private final SwerveModulePreset preset;
+  private final TalonFX driveMotor, turnMotor;
+  private final TalonFXConfiguration driveConfig, turnConfig;
+  private final CANcoder absoluteEncoder;
+  private final SwerveModulePreset preset;
 
-    public SwerveModuleIOTalonFX(SwerveModulePreset preset) {
-        this.preset = preset;
+  public SwerveModuleIOTalonFX(SwerveModulePreset preset) {
+    this.preset = preset;
 
-        driveMotor = new TalonFX(preset.drivePort, CANConstants.kCANBus);
-        turnMotor = new TalonFX(preset.turnPort, CANConstants.kCANBus);
+    driveMotor = new TalonFX(preset.drivePort, CANConstants.kCANBus);
+    turnMotor = new TalonFX(preset.turnPort, CANConstants.kCANBus);
 
-        driveConfig = new TalonFXConfiguration();
-        turnConfig = new TalonFXConfiguration();
+    driveConfig = new TalonFXConfiguration();
+    turnConfig = new TalonFXConfiguration();
 
-        driveConfig.withCurrentLimits(
-                new CurrentLimitsConfigs()
-                        .withStatorCurrentLimit(120)
-                        .withStatorCurrentLimitEnable(true)
-                        .withSupplyCurrentLimit(40)
-                        .withSupplyCurrentLimitEnable(true));
-        driveConfig.withMotorOutput(
-                new MotorOutputConfigs()
-                        .withInverted(preset.driveInverted ? InvertedValue.CounterClockwise_Positive : InvertedValue.Clockwise_Positive)
-                        .withNeutralMode(NeutralModeValue.Brake));
-        driveConfig.withFeedback(new FeedbackConfigs().withSensorToMechanismRatio(preset.driveRatio));
-        driveConfig.withSlot0(
-                new Slot0Configs()
-                        .withKP(SwerveModuleConstants.kTalonFXGains.drive().kP)
-                        .withKI(SwerveModuleConstants.kTalonFXGains.drive().kI)
-                        .withKD(SwerveModuleConstants.kTalonFXGains.drive().kD)
-                        .withKV(SwerveModuleConstants.kTalonFXGains.driveV()));
-        driveConfig.withSlot1(
-                new Slot1Configs()
-                        .withKP(SwerveModuleConstants.kTalonFXGains.lock().kP)
-                        .withKI(SwerveModuleConstants.kTalonFXGains.lock().kI)
-                        .withKD(SwerveModuleConstants.kTalonFXGains.lock().kD));
+    driveConfig.withCurrentLimits(new CurrentLimitsConfigs().withStatorCurrentLimit(120).withStatorCurrentLimitEnable(true).withSupplyCurrentLimit(40).withSupplyCurrentLimitEnable(true));
+    driveConfig.withMotorOutput(
+        new MotorOutputConfigs().withInverted(preset.driveInverted ? InvertedValue.CounterClockwise_Positive : InvertedValue.Clockwise_Positive).withNeutralMode(NeutralModeValue.Brake));
+    driveConfig.withFeedback(new FeedbackConfigs().withSensorToMechanismRatio(preset.driveRatio));
+    driveConfig.withSlot0(
+        new Slot0Configs()
+            .withKP(SwerveModuleConstants.kTalonFXGains.drive().kP)
+            .withKI(SwerveModuleConstants.kTalonFXGains.drive().kI)
+            .withKD(SwerveModuleConstants.kTalonFXGains.drive().kD)
+            .withKV(SwerveModuleConstants.kTalonFXGains.driveV()));
+    driveConfig.withSlot1(
+        new Slot1Configs().withKP(SwerveModuleConstants.kTalonFXGains.lock().kP).withKI(SwerveModuleConstants.kTalonFXGains.lock().kI).withKD(SwerveModuleConstants.kTalonFXGains.lock().kD));
 
-        turnConfig.withCurrentLimits(
-                new CurrentLimitsConfigs()
-                        .withStatorCurrentLimit(120)
-                        .withStatorCurrentLimitEnable(true)
-                        .withSupplyCurrentLimit(40)
-                        .withSupplyCurrentLimitEnable(true));
-        turnConfig.withMotorOutput(
-                new MotorOutputConfigs()
-                        .withInverted(preset.turnInverted ? InvertedValue.CounterClockwise_Positive : InvertedValue.Clockwise_Positive)
-                        .withNeutralMode(NeutralModeValue.Brake));
-        turnConfig.withFeedback(new FeedbackConfigs().withSensorToMechanismRatio(preset.turnRatio));
-        turnConfig.withClosedLoopGeneral(new ClosedLoopGeneralConfigs().withContinuousWrap(true));
-        turnConfig.withSlot0(
-                new Slot0Configs()
-                        .withKP(SwerveModuleConstants.kTalonFXGains.turn().kP)
-                        .withKI(SwerveModuleConstants.kTalonFXGains.turn().kI)
-                        .withKD(SwerveModuleConstants.kTalonFXGains.turn().kD));
+    turnConfig.withCurrentLimits(new CurrentLimitsConfigs().withStatorCurrentLimit(120).withStatorCurrentLimitEnable(true).withSupplyCurrentLimit(40).withSupplyCurrentLimitEnable(true));
+    turnConfig.withMotorOutput(
+        new MotorOutputConfigs().withInverted(preset.turnInverted ? InvertedValue.CounterClockwise_Positive : InvertedValue.Clockwise_Positive).withNeutralMode(NeutralModeValue.Brake));
+    turnConfig.withFeedback(new FeedbackConfigs().withSensorToMechanismRatio(preset.turnRatio));
+    turnConfig.withClosedLoopGeneral(new ClosedLoopGeneralConfigs().withContinuousWrap(true));
+    turnConfig.withSlot0(
+        new Slot0Configs().withKP(SwerveModuleConstants.kTalonFXGains.turn().kP).withKI(SwerveModuleConstants.kTalonFXGains.turn().kI).withKD(SwerveModuleConstants.kTalonFXGains.turn().kD));
 
-        absoluteEncoder = new CANcoder(preset.encoderPort, CANConstants.kCANBus);
+    absoluteEncoder = new CANcoder(preset.encoderPort, CANConstants.kCANBus);
 
-        driveMotor.getConfigurator().apply(driveConfig);
-        turnMotor.getConfigurator().apply(turnConfig);
+    driveMotor.getConfigurator().apply(driveConfig);
+    turnMotor.getConfigurator().apply(turnConfig);
 
-        resetEncoder();
-    }
+    resetEncoder();
+  }
 
-    @Override
-    public String getName() {
-        return preset.name + "TalonFX";
-    }
+  @Override
+  public String getName() {
+    return preset.name + "TalonFX";
+  }
 
-    @Override
-    public void setRotation(Rotation2d rotation) {
-        turnMotor.setControl(new PositionVoltage(rotation.getRotations()).withSlot(0));
-    }
+  @Override
+  public void setRotation(Rotation2d rotation) {
+    turnMotor.setControl(new PositionVoltage(rotation.getRotations()).withSlot(0));
+  }
 
-    @Override
-    public void setVelocity(LinearVelocity velocity) {
-        AngularVelocity angular = RotationsPerSecond.of(velocity.in(MetersPerSecond) / preset.distancePerRotation.in(Meters));
-        driveMotor.setControl(new VelocityVoltage(angular).withSlot(0));
-    }
+  @Override
+  public void setVelocity(LinearVelocity velocity) {
+    AngularVelocity angular = RotationsPerSecond.of(velocity.in(MetersPerSecond) / preset.distancePerRotation.in(Meters));
+    driveMotor.setControl(new VelocityVoltage(angular).withSlot(0));
+  }
 
-    @Override
-    public void setPosition(Distance position) {
-        Angle angle = Rotations.of(position.in(Meters) / preset.distancePerRotation.in(Meters));
-        driveMotor.setControl(new PositionVoltage(angle).withSlot(1));
-    }
+  @Override
+  public void setPosition(Distance position) {
+    Angle angle = Rotations.of(position.in(Meters) / preset.distancePerRotation.in(Meters));
+    driveMotor.setControl(new PositionVoltage(angle).withSlot(1));
+  }
 
-    @Override
-    public void stopDrive() {
-        driveMotor.stopMotor();
-    }
+  @Override
+  public void stopDrive() {
+    driveMotor.stopMotor();
+  }
 
-    @Override
-    public void stopTurn() {
-        turnMotor.stopMotor();
-    }
+  @Override
+  public void stopTurn() {
+    turnMotor.stopMotor();
+  }
 
-    @Override
-    public void resetEncoder() {
-        turnMotor.setPosition(getAbsoluteRotation().getMeasure());
-    }
+  @Override
+  public void resetEncoder() {
+    turnMotor.setPosition(getAbsoluteRotation().getMeasure());
+  }
 
-    @Override
-    public Rotation2d getRotation() {
-        return new Rotation2d(turnMotor.getPosition().getValueAsDouble());
-    }
+  @Override
+  public Rotation2d getRotation() {
+    return new Rotation2d(turnMotor.getPosition().getValueAsDouble());
+  }
 
-    @Override
-    public Rotation2d getAbsoluteRotation() {
-        double angle = absoluteEncoder.getAbsolutePosition().getValueAsDouble();
-        angle = Units.rotationsToRadians(angle) + preset.encoderOffset;
+  @Override
+  public Rotation2d getAbsoluteRotation() {
+    double angle = absoluteEncoder.getAbsolutePosition().getValueAsDouble();
+    angle = Units.rotationsToRadians(angle) + preset.encoderOffset;
 
-        return new Rotation2d(MathUtil.inputModulus(angle, -Math.PI, Math.PI));
-    }
+    return new Rotation2d(MathUtil.inputModulus(angle, -Math.PI, Math.PI));
+  }
 
-    @Override
-    public LinearVelocity getVelocity() {
-        AngularVelocity velocity = driveMotor.getVelocity().getValue();
-        return MetersPerSecond.of(velocity.in(RotationsPerSecond) * preset.distancePerRotation.in(Meters));
-    }
+  @Override
+  public LinearVelocity getVelocity() {
+    AngularVelocity velocity = driveMotor.getVelocity().getValue();
+    return MetersPerSecond.of(velocity.in(RotationsPerSecond) * preset.distancePerRotation.in(Meters));
+  }
 
-    @Override
-    public Distance getPosition() {
-        Angle position = driveMotor.getPosition().getValue();
-        return Meters.of(position.in(Rotations) * preset.distancePerRotation.in(Meters));
-    }
+  @Override
+  public Distance getPosition() {
+    Angle position = driveMotor.getPosition().getValue();
+    return Meters.of(position.in(Rotations) * preset.distancePerRotation.in(Meters));
+  }
 }

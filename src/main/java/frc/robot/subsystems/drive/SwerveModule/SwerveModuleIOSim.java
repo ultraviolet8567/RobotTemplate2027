@@ -17,70 +17,70 @@ import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.LinearVelocity;
 
 public class SwerveModuleIOSim implements SwerveModuleIO {
-    private final DCMotorSim driveMotor, turnMotor;
-    private final SwerveModulePreset preset;
+  private final DCMotorSim driveMotor, turnMotor;
+  private final SwerveModulePreset preset;
 
-    public SwerveModuleIOSim(SwerveModulePreset preset, MotorPreset driveMotor, MotorPreset turnMotor) {
-        this.preset = preset;
+  public SwerveModuleIOSim(SwerveModulePreset preset, MotorPreset driveMotor, MotorPreset turnMotor) {
+    this.preset = preset;
 
-        this.driveMotor = new DCMotorSim(driveMotor.getLinearSystem(preset.driveRatio), driveMotor.motor);
-        this.turnMotor = new DCMotorSim(turnMotor.getLinearSystem(preset.turnRatio), turnMotor.motor);
-    }
+    this.driveMotor = new DCMotorSim(driveMotor.getLinearSystem(preset.driveRatio), driveMotor.motor);
+    this.turnMotor = new DCMotorSim(turnMotor.getLinearSystem(preset.turnRatio), turnMotor.motor);
+  }
 
-    @Override
-    public String getName() {
-        return preset.name + "Simulated";
-    }
+  @Override
+  public String getName() {
+    return preset.name + "Simulated";
+  }
 
-    @Override
-    public void setRotation(Rotation2d rotation) {
-        turnMotor.setAngle(rotation.getRadians());
-    }
+  @Override
+  public void setRotation(Rotation2d rotation) {
+    turnMotor.setAngle(rotation.getRadians());
+  }
 
-    @Override
-    public void setVelocity(LinearVelocity velocity) {
-        AngularVelocity angular = RotationsPerSecond.of(velocity.in(MetersPerSecond) / preset.distancePerRotation.in(Meters));
-        driveMotor.setAngularVelocity(angular.in(RadiansPerSecond));
-    }
+  @Override
+  public void setVelocity(LinearVelocity velocity) {
+    AngularVelocity angular = RotationsPerSecond.of(velocity.in(MetersPerSecond) / preset.distancePerRotation.in(Meters));
+    driveMotor.setAngularVelocity(angular.in(RadiansPerSecond));
+  }
 
-    @Override
-    public void setPosition(Distance position) {
-        Angle angle = Rotations.of(position.in(Meters) / preset.distancePerRotation.in(Meters));
-        driveMotor.setAngle(angle.in(Radians));
-    }
+  @Override
+  public void setPosition(Distance position) {
+    Angle angle = Rotations.of(position.in(Meters) / preset.distancePerRotation.in(Meters));
+    driveMotor.setAngle(angle.in(Radians));
+  }
 
-    @Override
-    public void stopDrive() {
-        driveMotor.setInputVoltage(0);
-    }
+  @Override
+  public void stopDrive() {
+    driveMotor.setInputVoltage(0);
+  }
 
-    @Override
-    public void stopTurn() {
-        turnMotor.setInputVoltage(0);
-    }
+  @Override
+  public void stopTurn() {
+    turnMotor.setInputVoltage(0);
+  }
 
-    @Override
-    public void resetEncoder() {}
+  @Override
+  public void resetEncoder() {}
 
-    @Override
-    public Rotation2d getRotation() {
-        return new Rotation2d(Radians.of(turnMotor.getAngularPosition()));
-    }
+  @Override
+  public Rotation2d getRotation() {
+    return new Rotation2d(Radians.of(turnMotor.getAngularPosition()));
+  }
 
-    @Override
-    public Rotation2d getAbsoluteRotation() {
-        return getRotation();
-    }
+  @Override
+  public Rotation2d getAbsoluteRotation() {
+    return getRotation();
+  }
 
-    @Override
-    public LinearVelocity getVelocity() {
-        AngularVelocity velocity = RadiansPerSecond.of(driveMotor.getAngularVelocity());
-        return MetersPerSecond.of(velocity.in(RotationsPerSecond) * preset.distancePerRotation.in(Meters));
-    }
+  @Override
+  public LinearVelocity getVelocity() {
+    AngularVelocity velocity = RadiansPerSecond.of(driveMotor.getAngularVelocity());
+    return MetersPerSecond.of(velocity.in(RotationsPerSecond) * preset.distancePerRotation.in(Meters));
+  }
 
-    @Override
-    public Distance getPosition() {
-        Angle position = Radians.of(driveMotor.getAngularPosition());
-        return Meters.of(position.in(Rotations) * preset.distancePerRotation.in(Meters));
-    }
+  @Override
+  public Distance getPosition() {
+    Angle position = Radians.of(driveMotor.getAngularPosition());
+    return Meters.of(position.in(Rotations) * preset.distancePerRotation.in(Meters));
+  }
 }

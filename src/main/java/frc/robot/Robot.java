@@ -11,18 +11,18 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.wpilib.command3.Scheduler;
 
 public class Robot extends LoggedOpModeRobot {
-    public final RobotContainer container;
+  public final RobotContainer container;
 
-    public Robot() {
-        Logger.addDataReceiver(new WPILOGWriter("/home/systemcore/logs/"));
-        Logger.addDataReceiver(new NT4Publisher());
-        Logger.start();
+  public Robot() {
+    Logger.addDataReceiver(new WPILOGWriter("/home/systemcore/logs/"));
+    Logger.addDataReceiver(new NT4Publisher());
+    Logger.start();
 
-        container = new RobotContainer();
-    }
+    container = new RobotContainer();
+  }
 
-    @Override
-    public void robotPeriodic() {
-        Scheduler.getDefault().run();
-    }
+  @Override
+  public void robotPeriodic() {
+    Scheduler.getDefault().run();
+  }
 }

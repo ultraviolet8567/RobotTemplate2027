@@ -14,67 +14,68 @@ import org.wpilib.framework.RobotBase;
 import org.wpilib.math.geometry.Translation2d;
 
 public class RobotContainer {
-    public final Swerve swerve;
-    public final Odometry odometry;
+  public final Swerve swerve;
+  public final Odometry odometry;
 
-    public static final CommandXboxController driver = new CommandXboxController(Constants.OIConstants.kDriverControllerPort);
-    public static final CommandXboxController operator = new CommandXboxController(Constants.OIConstants.kOperatorControllerPort);
+  public static final CommandXboxController driver = new CommandXboxController(Constants.OIConstants.kDriverControllerPort);
+  public static final CommandXboxController operator = new CommandXboxController(Constants.OIConstants.kOperatorControllerPort);
 
-    private ChassisSpeeds driveSpeeds = DriveConstants.kTeleOpSpeeds;
+  private ChassisSpeeds driveSpeeds = DriveConstants.kTeleOpSpeeds;
 
-    public RobotContainer() {
-        if (RobotBase.isSimulation()) {
-            swerve =
-                    new Swerve(
-                            new SwerveModuleIOSim(DriveConstants.kModuleFL, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO),
-                            new SwerveModuleIOSim(DriveConstants.kModuleFR, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO),
-                            new SwerveModuleIOSim(DriveConstants.kModuleBL, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO),
-                            new SwerveModuleIOSim(DriveConstants.kModuleBR, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO));
-            odometry = new Odometry(new OdometryIOSim(swerve));
-        } else {
-            swerve =
-                    new Swerve(
-                            new SwerveModuleIOSparkMax(DriveConstants.kModuleFL),
-                            new SwerveModuleIOSparkMax(DriveConstants.kModuleFR),
-                            new SwerveModuleIOSparkMax(DriveConstants.kModuleBL),
-                            new SwerveModuleIOSparkMax(DriveConstants.kModuleBR));
-            odometry = new Odometry(new OdometryIOReal(swerve));
-        }
-
-        // AutoBuilder.configure(
-        //        odometry::getPose,
-        //        odometry::setPose,
-        //        swerve::getChassisVelocities,
-        //        swerve::setVelocities,
-        //        DriveConstants.kHolonomicController,
-        //        DriveConstants.kRobotConfig,
-        //        () -> {
-        //            if (MatchState.getAlliance().isPresent()) {
-        //                return MatchState.getAlliance().get() == Alliance.RED;
-        //            }
-        //            return false;
-        //        },
-        //        swerve);
-
-        configureAutos();
-        configureBindings();
+  public RobotContainer() {
+    if (RobotBase.isSimulation()) {
+      swerve =
+          new Swerve(
+              new SwerveModuleIOSim(DriveConstants.kModuleFL, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO),
+              new SwerveModuleIOSim(DriveConstants.kModuleFR, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO),
+              new SwerveModuleIOSim(DriveConstants.kModuleBL, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO),
+              new SwerveModuleIOSim(DriveConstants.kModuleBR, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO));
+      odometry = new Odometry(new OdometryIOSim(swerve));
+    } else {
+      swerve =
+          new Swerve(
+              new SwerveModuleIOSparkMax(DriveConstants.kModuleFL),
+              new SwerveModuleIOSparkMax(DriveConstants.kModuleFR),
+              new SwerveModuleIOSparkMax(DriveConstants.kModuleBL),
+              new SwerveModuleIOSparkMax(DriveConstants.kModuleBR));
+      odometry = new Odometry(new OdometryIOReal(swerve));
     }
 
-    private void configureAutos() {}
+    // AutoBuilder.configure(
+    //        odometry::getPose,
+    //        odometry::setPose,
+    //        swerve::getChassisVelocities,
+    //        swerve::setVelocities,
+    //        DriveConstants.kHolonomicController,
+    //        DriveConstants.kRobotConfig,
+    //        () -> {
+    //            if (MatchState.getAlliance().isPresent()) {
+    //                return MatchState.getAlliance().get() == Alliance.RED;
+    //            }
+    //            return false;
+    //        },
+    //        swerve);
 
-    private void configureBindings() {
-        swerve.initCommands(
-                driver,
-                odometry,
-                () -> (new Translation2d(-driver.getLeftY(), -driver.getLeftX())),
-                () -> (new Translation2d(driver.getRightX(), driver.getRightY())),
-                () -> (driver.x().getAsBoolean()),
-                () -> (driver.leftBumper().getAsBoolean()),
-                () -> (driver.rightBumper().getAsBoolean()),
-                () -> (driveSpeeds));
-    }
+    configureAutos();
+    configureBindings();
+  }
 
-    public void setDriveSpeeds(ChassisSpeeds speeds) {
-        driveSpeeds = speeds;
-    }
+  private void configureAutos() {}
+
+  private void configureBindings() {
+    swerve.initCommands(
+        driver,
+        odometry,
+        () -> (new Translation2d(-driver.getLeftY(), -driver.getLeftX())),
+        () -> (new Translation2d(driver.getRightY(), driver.getRightX())),
+        () -> (driver.x().getAsBoolean()),
+        () -> (driver.leftBumper().getAsBoolean()),
+        () -> (driver.rightBumper().getAsBoolean()),
+        () -> (driveSpeeds));
+    driver.menu().onTrue(odometry.resetHeadingCommand());
+  }
+
+  public void setDriveSpeeds(ChassisSpeeds speeds) {
+    driveSpeeds = speeds;
+  }
 }
