@@ -51,7 +51,6 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     turnConfig.closedLoop.positionWrappingEnabled(true);
     turnConfig.closedLoop.positionWrappingInputRange(0, preset.turnRatio);
     turnConfig.closedLoop.pid(SwerveModuleConstants.kSparkMaxGains.turn().kP, SwerveModuleConstants.kSparkMaxGains.turn().kI, SwerveModuleConstants.kSparkMaxGains.turn().kD);
-    turnConfig.closedLoopRampRate(0.05);
 
     if (RobotBase.isReal()) {
       driveMotor = new SparkMaxIOReal(CANConstants.kCANPort, preset.drivePort, driveConfig);

@@ -59,7 +59,7 @@ public class RobotContainer {
         driver,
         odometry,
         () -> (new Translation2d(-driver.getLeftY(), -driver.getLeftX())),
-        () -> (new Translation2d(driver.getRightY(), driver.getRightX())),
+        () -> (new Translation2d(-driver.getRightY(), -driver.getRightX())),
         () -> (driver.x().getAsBoolean()),
         () -> (driver.leftBumper().getAsBoolean()),
         () -> (driver.rightBumper().getAsBoolean()),
