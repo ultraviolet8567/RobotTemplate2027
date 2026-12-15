@@ -9,6 +9,8 @@ public interface SwerveModuleIO {
     return null;
   }
 
+  public default void update(double dt) {}
+
   public default void setRotation(Rotation2d rotation) {}
 
   public default void setVelocity(LinearVelocity velocity) {}

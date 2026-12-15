@@ -1,5 +1,6 @@
 package frc.robot.subsystems.drive.Odometry;
 
+import frc.robot.Robot;
 import frc.robot.util.units.Acceleration2d;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
@@ -23,12 +24,12 @@ public class Odometry implements Mechanism {
             coroutine -> {
               resetHeading();
             })
-        .named("");
+        .named("ResetHeading");
   }
 
   public void periodic() {
     Logger.recordOutput(getName() + "/CurrentPose", getPose());
-    io.update();
+    io.update(Robot.DEFAULT_PERIOD);
   }
 
   public void setHeading(Rotation2d heading) {

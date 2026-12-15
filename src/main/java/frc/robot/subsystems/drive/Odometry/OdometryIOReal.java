@@ -22,7 +22,7 @@ public class OdometryIOReal implements OdometryIO {
   }
 
   @Override
-  public void update() {
+  public void update(double dt) {
     poseEstimator.update(getHeading(), swerve.getPositions());
   }
 

@@ -4,6 +4,7 @@ import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.MetersPerSecond;
 
 import frc.robot.Constants.SwerveModuleConstants;
+import frc.robot.Robot;
 import frc.robot.util.MathHelper;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Mechanism;
@@ -34,6 +35,8 @@ public class SwerveModule implements Mechanism {
       resetEncoder();
     }
     setRotation(targetRotation);
+
+    io.update(Robot.DEFAULT_PERIOD);
 
     Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/TargetPosition", targetPosition);
     Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/CurrentPosition", io.getPosition());

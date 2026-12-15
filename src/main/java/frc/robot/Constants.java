@@ -29,6 +29,7 @@ import org.wpilib.math.numbers.*;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.LinearSystem;
 import org.wpilib.math.system.Models;
+import org.wpilib.simulation.DCMotorSim;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Distance;
@@ -62,6 +63,16 @@ public class Constants {
     public LinearSystem<N2, N1, N2> getLinearSystem(double gearing) {
       return Models.singleJointedArmFromPhysicalConstants(motor, momentInertia, gearing);
     }
+
+    public DCMotorSim getMotorSim(double gearing) {
+      return new DCMotorSim(getLinearSystem(gearing), motor);
+    }
+  }
+
+  public static class MotorConstants {
+    public static final MotorPreset kPresetNEO = new MotorPreset(DCMotor.getNEO(1), 0.005);
+    public static final MotorPreset kPresetKrakenX60 = new MotorPreset(DCMotor.getKrakenX60(1), 0.005);
+    public static final MotorPreset kPresetKrakenX44 = new MotorPreset(DCMotor.getKrakenX44(1), 0.005);
   }
 
   public static class DriveConstants {
@@ -184,12 +195,8 @@ public class Constants {
     public static final double[] kDriveGearRatios = kMK4NDriveGearRatios;
     public static final double kTurnGearRatio = kMK4NTurnGearRatio;
 
-    public static final MotorPreset kPresetNEO = new MotorPreset(DCMotor.getNEO(1), 0.005);
-    public static final MotorPreset kPresetKrakenX60 = new MotorPreset(DCMotor.getKrakenX60(1), 0.005);
-    public static final MotorPreset kPresetKrakenX44 = new MotorPreset(DCMotor.getKrakenX44(1), 0.005);
-
-    public static final MotorPreset kTurnMotor = kPresetNEO;
-    public static final MotorPreset kDriveMotor = kPresetNEO;
+    public static final MotorPreset kTurnMotor = MotorConstants.kPresetNEO;
+    public static final MotorPreset kDriveMotor = MotorConstants.kPresetNEO;
 
     public static final SwerveModuleGains kSparkMaxGains =
         new SwerveModuleGains(new PIDConstants(0.3, 0.0001, 0.1), new PIDConstants(0.0001, 0.0000005, 0.0001), 0.00215, new PIDConstants(2, 0.00005, 1));

@@ -1,12 +1,10 @@
 package frc.robot;
 
 import frc.robot.Constants.DriveConstants;
-import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.subsystems.drive.Odometry.Odometry;
 import frc.robot.subsystems.drive.Odometry.OdometryIOReal;
 import frc.robot.subsystems.drive.Odometry.OdometryIOSim;
 import frc.robot.subsystems.drive.Swerve;
-import frc.robot.subsystems.drive.SwerveModule.SwerveModuleIOSim;
 import frc.robot.subsystems.drive.SwerveModule.SwerveModuleIOSparkMax;
 import frc.robot.util.Data.ChassisSpeeds;
 import org.wpilib.command3.button.CommandXboxController;
@@ -23,21 +21,15 @@ public class RobotContainer {
   private ChassisSpeeds driveSpeeds = DriveConstants.kTeleOpSpeeds;
 
   public RobotContainer() {
+    swerve =
+        new Swerve(
+            new SwerveModuleIOSparkMax(DriveConstants.kModuleFL),
+            new SwerveModuleIOSparkMax(DriveConstants.kModuleFR),
+            new SwerveModuleIOSparkMax(DriveConstants.kModuleBL),
+            new SwerveModuleIOSparkMax(DriveConstants.kModuleBR));
     if (RobotBase.isSimulation()) {
-      swerve =
-          new Swerve(
-              new SwerveModuleIOSim(DriveConstants.kModuleFL, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO),
-              new SwerveModuleIOSim(DriveConstants.kModuleFR, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO),
-              new SwerveModuleIOSim(DriveConstants.kModuleBL, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO),
-              new SwerveModuleIOSim(DriveConstants.kModuleBR, SwerveModuleConstants.kPresetNEO, SwerveModuleConstants.kPresetNEO));
       odometry = new Odometry(new OdometryIOSim(swerve));
     } else {
-      swerve =
-          new Swerve(
-              new SwerveModuleIOSparkMax(DriveConstants.kModuleFL),
-              new SwerveModuleIOSparkMax(DriveConstants.kModuleFR),
-              new SwerveModuleIOSparkMax(DriveConstants.kModuleBL),
-              new SwerveModuleIOSparkMax(DriveConstants.kModuleBR));
       odometry = new Odometry(new OdometryIOReal(swerve));
     }
 
