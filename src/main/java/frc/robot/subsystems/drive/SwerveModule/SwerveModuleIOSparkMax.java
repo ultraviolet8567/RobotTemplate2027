@@ -56,8 +56,8 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
       driveMotor = new SparkMaxIOReal(CANConstants.kCANPort, preset.drivePort, driveConfig);
       turnMotor = new SparkMaxIOReal(CANConstants.kCANPort, preset.turnPort, turnConfig);
     } else {
-      driveMotor = new SparkMaxIOSim(CANConstants.kCANPort, preset.drivePort, driveConfig, MotorConstants.kPresetNEO, preset.driveRatio);
-      turnMotor = new SparkMaxIOSim(CANConstants.kCANPort, preset.turnPort, turnConfig, MotorConstants.kPresetNEO, preset.turnRatio);
+      driveMotor = new SparkMaxIOSim(CANConstants.kCANPort, preset.drivePort, driveConfig, MotorConstants.kPresetNEO.motor, MotorConstants.kPresetNEO.getMotorSim(preset.driveRatio));
+      turnMotor = new SparkMaxIOSim(CANConstants.kCANPort, preset.turnPort, turnConfig, MotorConstants.kPresetNEO.motor, MotorConstants.kPresetNEO.getMotorSim(preset.turnRatio));
     }
 
     resetEncoder();

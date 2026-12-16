@@ -1,15 +1,14 @@
 package frc.robot.subsystems.drive.Odometry;
 
+import frc.robot.Constants.DriveConstants;
+import frc.robot.subsystems.drive.Swerve;
+import frc.robot.util.units.Acceleration2d;
 import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 
-import frc.robot.Constants.DriveConstants;
-import frc.robot.subsystems.drive.Swerve;
-import frc.robot.util.units.Acceleration2d;
-
 public class OdometryIOSim implements OdometryIO {
-	private final Swerve swerve;
+  private final Swerve swerve;
   private final SwerveDrivePoseEstimator poseEstimator;
 
   public OdometryIOSim(Swerve swerve) {
@@ -29,14 +28,10 @@ public class OdometryIOSim implements OdometryIO {
   }
 
   @Override
-  public void setHeading(Rotation2d heading) {
-  
-  }
+  public void setHeading(Rotation2d heading) {}
 
   @Override
-  public void resetHeading() {
-
-  }
+  public void resetHeading() {}
 
   @Override
   public void setPose(Pose2d pose) {
@@ -45,7 +40,7 @@ public class OdometryIOSim implements OdometryIO {
 
   @Override
   public Rotation2d getHeading() {
-		return null;
+    return null;
   }
 
   @Override

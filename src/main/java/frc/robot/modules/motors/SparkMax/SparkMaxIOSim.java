@@ -4,8 +4,8 @@ import com.revrobotics.sim.SparkMaxSim;
 import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import com.revrobotics.util.Signal;
-import frc.robot.Constants.MotorPreset;
 import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.math.system.DCMotor;
 import org.wpilib.simulation.DCMotorSim;
 import org.wpilib.system.RobotController;
 
@@ -13,14 +13,11 @@ public class SparkMaxIOSim implements SparkMaxIO {
   private final SparkMaxIOReal realMotor;
   private final SparkMaxSim simMotor;
   private final DCMotorSim plant;
-  private final MotorPreset preset;
 
-  public SparkMaxIOSim(CANPort port, int id, SparkMaxConfig config, MotorPreset preset, double gearing) {
-    this.preset = preset;
-
+  public SparkMaxIOSim(CANPort port, int id, SparkMaxConfig config, DCMotor motor, DCMotorSim plant) {
     realMotor = new SparkMaxIOReal(port, id, config);
-    simMotor = new SparkMaxSim(realMotor.motor, this.preset.motor);
-    plant = this.preset.getMotorSim(gearing);
+    simMotor = new SparkMaxSim(realMotor.motor, motor);
+    this.plant = plant;
   }
 
   @Override
