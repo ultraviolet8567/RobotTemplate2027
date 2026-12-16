@@ -1,8 +1,10 @@
 package frc.robot.mechanisms.drive.SwerveModule;
 
+import frc.robot.modules.motors.MotorIO;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.LinearVelocity;
+import org.wpilib.units.measure.Torque;
 
 public interface SwerveModuleIO {
   public default String getName() {
@@ -23,9 +25,21 @@ public interface SwerveModuleIO {
 
   public default void resetEncoder() {}
 
+  public default void setDriveLoad(Torque torque) {}
+
+  public default void setTurnLoad(Torque torque) {}
+
   public default void setDriveBraked(boolean isBraked) {}
 
   public default void setTurnBraked(boolean isBraked) {}
+
+  public default MotorIO getDriveMotor() {
+    return null;
+  }
+
+  public default MotorIO getTurnMotor() {
+    return null;
+  }
 
   public default Rotation2d getRotation() {
     return null;

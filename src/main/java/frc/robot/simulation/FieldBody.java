@@ -1,59 +1,89 @@
 package frc.robot.simulation;
 
-import org.dyn4j.dynamics.Body;
-import org.dyn4j.geometry.Vector2;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.smartdashboard.Field2d;
-import org.wpilib.util.Color;
-
 import frc.robot.Constants.RenderMode;
+import org.dyn4j.dynamics.Body;
+import org.dyn4j.geometry.Transform;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.smartdashboard.Field2d;
+import org.wpilib.smartdashboard.FieldObject2d;
 
 public class FieldBody extends Body {
-	private String name;
-	private Color color;
-	private RenderMode renderMode;
+  private String name;
+  private RenderMode renderMode;
 
-	public FieldBody(String name,Color color,RenderMode renderMode) {
-		super();
-		this.name = name;
-		this.color = color;
-		this.renderMode = renderMode;
-	}
+  public FieldBody(String name, RenderMode renderMode) {
+    super();
+    this.name = name;
+    this.renderMode = renderMode;
+  }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+  public FieldBody(FieldBody body) {
+    super();
+    this.name = body.name;
+    this.renderMode = body.renderMode;
+  }
 
-	public void setColor(Color color) {
-		this.color = color;
-	}
+  public void update(double dt) {}
 
-	public void setRenderMode(RenderMode renderMode) {
-		this.renderMode = renderMode;
-	}
+  public void setName(String name) {
+    this.name = name;
+  }
 
-	public String getName() {
-		return this.name;
-	}
+  public void setRenderMode(RenderMode renderMode) {
+    this.renderMode = renderMode;
+  }
 
-	public Color getColor() {
-		return this.color;
-	}
+  public void setPose(Pose2d pose) {
+    setTransform(SimulationHelpers.poseToTransform(pose));
+  }
 
-	public RenderMode getRenderMode() {
-		return this.renderMode;
-	}
+  public String getName() {
+    return this.name;
+  }
 
-	public Pose2d getPose() {
-		Vector2 worldCenter = super.getWorldCenter();
-		return new Pose2d(worldCenter.x, worldCenter.y, null);
-	}
+  public RenderMode getRenderMode() {
+    return this.renderMode;
+  }
 
-	public void render(Field2d field) {
+  public Pose2d getPose() {
+    Transform transform = getTransform();
+    return new Pose2d(transform.getTranslationX(), transform.getTranslationY(), new Rotation2d(transform.getRotationAngle()));
+  }
 
-	}
+  public void render(Field2d field) {
+    switch (renderMode) {
+      case ROBOT_MAIN:
+        renderRobotMain(field);
+        break;
+      case ROBOT:
+        renderRobot(field);
+        break;
+      case WIREFRAME:
+        renderRobot(field);
+        break;
+      default:
+        break;
+    }
+  }
 
-	private void renderRobotMain(Field2d field) {
-		field.getRobotObject().setPose(null);
-	}
+  private void renderRobotMain(Field2d field) {
+    FieldObject2d object = field.getRobotObject();
+    renderRobot(object);
+  }
+
+  private void renderRobot(Field2d field) {
+    FieldObject2d object = field.getObject(this.name);
+    renderRobot(object);
+  }
+
+  private void renderWireframe(Field2d field) {}
+
+  private void renderRobot(FieldObject2d object) {
+    object.setPose(SimulationHelpers.transformToPose(getTransform()));
+  }
+
+  public FieldBody copy() {
+    return new FieldBody(this);
+  }
 }

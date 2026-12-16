@@ -28,8 +28,8 @@ public class Swerve implements Mechanism {
     System.out.println("[Init] Creating Swerve");
 
     this.moduleFL = new SwerveModule(moduleFL);
-    this.moduleBL = new SwerveModule(moduleBL);
     this.moduleFR = new SwerveModule(moduleFR);
+    this.moduleBL = new SwerveModule(moduleBL);
     this.moduleBR = new SwerveModule(moduleBR);
   }
 
@@ -122,5 +122,9 @@ public class Swerve implements Mechanism {
 
   public ChassisVelocities getChassisVelocities() {
     return DriveConstants.kDriveKinematics.toChassisVelocities(getVelocities());
+  }
+
+  public SwerveModule[] getModules() {
+    return new SwerveModule[] {this.moduleFL, this.moduleFR, this.moduleBL, this.moduleBR};
   }
 }

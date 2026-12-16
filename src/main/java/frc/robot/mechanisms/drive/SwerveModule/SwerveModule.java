@@ -6,7 +6,6 @@ import static org.wpilib.units.Units.Seconds;
 
 import frc.robot.Constants.RobotConstants;
 import frc.robot.Constants.SwerveModuleConstants;
-import frc.robot.Robot;
 import frc.robot.util.MathHelper;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Mechanism;
@@ -18,7 +17,7 @@ import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.LinearVelocity;
 
 public class SwerveModule implements Mechanism {
-  private final SwerveModuleIO io;
+  public final SwerveModuleIO io;
 
   private Rotation2d targetRotation = new Rotation2d();
   private Distance targetPosition = Meters.zero();

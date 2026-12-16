@@ -10,15 +10,16 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
+import frc.robot.modules.motors.MotorIO;
 import org.wpilib.hardware.bus.CANPort;
 
-public class SparkMaxIOReal implements SparkMaxIO {
+public class MotorIOSparkMaxReal implements MotorIO {
   public final SparkMax motor;
   public final SparkMaxConfig config;
   public final SparkClosedLoopController control;
   public final RelativeEncoder encoder;
 
-  public SparkMaxIOReal(CANPort port, int id, SparkMaxConfig config) {
+  public MotorIOSparkMaxReal(CANPort port, int id, SparkMaxConfig config) {
     motor = new SparkMax(port, id, MotorType.kBrushless);
     control = this.motor.getClosedLoopController();
     encoder = motor.getEncoder();

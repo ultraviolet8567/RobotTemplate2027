@@ -14,9 +14,9 @@ import frc.robot.Constants.CANConstants;
 import frc.robot.Constants.MotorConstants;
 import frc.robot.Constants.RobotConstants;
 import frc.robot.Constants.SwerveModuleConstants;
-import frc.robot.modules.motors.SparkMax.SparkMaxIO;
-import frc.robot.modules.motors.SparkMax.SparkMaxIOReal;
-import frc.robot.modules.motors.SparkMax.SparkMaxIOSim;
+import frc.robot.modules.motors.MotorIO;
+import frc.robot.modules.motors.SparkMax.MotorIOSparkMax;
+import frc.robot.modules.motors.SparkMax.MotorSimIOSparkMax;
 import frc.robot.util.Data.SwerveModulePreset;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.framework.RobotBase;
@@ -25,9 +25,10 @@ import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.LinearVelocity;
+import org.wpilib.units.measure.Torque;
 
 public class SwerveModuleIOSparkMax implements SwerveModuleIO {
-  private final SparkMaxIO driveMotor, turnMotor;
+  private final MotorIO driveMotor, turnMotor;
   private final SparkMaxConfig driveConfig, turnConfig;
   private final SwerveModulePreset preset;
 
@@ -55,11 +56,11 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     turnConfig.closedLoop.pid(SwerveModuleConstants.kSparkMaxGains.turn().kP, SwerveModuleConstants.kSparkMaxGains.turn().kI, SwerveModuleConstants.kSparkMaxGains.turn().kD);
 
     if (RobotBase.isReal()) {
-      driveMotor = new SparkMaxIOReal(CANConstants.kCANPort, preset.drivePort, driveConfig);
-      turnMotor = new SparkMaxIOReal(CANConstants.kCANPort, preset.turnPort, turnConfig);
+      driveMotor = new MotorIOSparkMax(CANConstants.kCANPort, preset.drivePort, driveConfig);
+      turnMotor = new MotorIOSparkMax(CANConstants.kCANPort, preset.turnPort, turnConfig);
     } else {
-      driveMotor = new SparkMaxIOSim(CANConstants.kCANPort, preset.drivePort, driveConfig, MotorConstants.kPresetNEO, preset.driveRatio, SwerveModuleConstants.kDriveMOI);
-      turnMotor = new SparkMaxIOSim(CANConstants.kCANPort, preset.turnPort, turnConfig, MotorConstants.kPresetNEO, preset.turnRatio, SwerveModuleConstants.kTurnMOI);
+      driveMotor = new MotorSimIOSparkMax(CANConstants.kCANPort, preset.drivePort, driveConfig, MotorConstants.kPresetNEO, preset.driveRatio, SwerveModuleConstants.kDriveMOI);
+      turnMotor = new MotorSimIOSparkMax(CANConstants.kCANPort, preset.turnPort, turnConfig, MotorConstants.kPresetNEO, preset.turnRatio, SwerveModuleConstants.kTurnMOI);
     }
 
     resetEncoder();
@@ -75,6 +76,16 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
   public void update(double dt) {
     driveMotor.update(dt);
     turnMotor.update(dt);
+  }
+
+  @Override
+  public MotorIO getDriveMotor() {
+    return driveMotor;
+  }
+
+  @Override
+  public MotorIO getTurnMotor() {
+    return turnMotor;
   }
 
   @Override
@@ -108,7 +119,17 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
 
   @Override
   public void resetEncoder() {
-    // turnEncoder.setPosition(getAbsoluteRotation().getRotations() * preset.turnRatio);
+    turnMotor.setEncoderPosition(getAbsoluteRotation().getRotations() * preset.turnRatio);
+  }
+
+  @Override
+  public void setTurnLoad(Torque torque) {
+    turnMotor.setLoad(torque);
+  }
+
+  @Override
+  public void setDriveLoad(Torque torque) {
+    driveMotor.setLoad(torque);
   }
 
   @Override

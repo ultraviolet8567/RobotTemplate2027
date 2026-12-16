@@ -1,8 +1,9 @@
-package frc.robot.modules.motors.SparkMax;
+package frc.robot.modules.motors;
 
 import com.revrobotics.spark.ClosedLoopSlot;
+import org.wpilib.units.measure.Torque;
 
-public interface SparkMaxIO {
+public interface MotorIO {
   public default void update(double dt) {}
 
   public default void set(double value) {}
@@ -16,6 +17,8 @@ public interface SparkMaxIO {
   public default void setBraked(boolean isBraked) {}
 
   public default void setEncoderPosition(double position) {}
+
+  public default void setLoad(Torque torque) {}
 
   public default double get() {
     return 0.0;

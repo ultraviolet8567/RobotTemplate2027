@@ -2,7 +2,7 @@ package frc.robot.mechanisms.drive.Odometry;
 
 import frc.robot.Constants.DriveConstants;
 import frc.robot.mechanisms.drive.Swerve;
-import frc.robot.util.units.Acceleration2d;
+import frc.robot.util.geometry.Acceleration2d;
 import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;

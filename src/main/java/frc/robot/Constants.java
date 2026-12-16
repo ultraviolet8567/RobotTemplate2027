@@ -1,6 +1,7 @@
 package frc.robot;
 
 import static org.wpilib.units.Units.Amps;
+import static org.wpilib.units.Units.Feet;
 import static org.wpilib.units.Units.Inches;
 import static org.wpilib.units.Units.KilogramSquareMeters;
 import static org.wpilib.units.Units.Kilograms;
@@ -41,11 +42,21 @@ public class Constants {
   public static class RobotConstants {
     public static final Time kRobotPeriod = Milliseconds.of(20);
     public static final Voltage kNominalVoltage = Volts.of(12);
+
+    public static final Mass kRobotMass = Kilograms.of(50);
+    public static final MomentOfInertia kRobotMOI = KilogramSquareMeters.of(1.29);
   }
 
-	public static class SimulationConstants {
+  public static class FieldConstants {
+    public static final Distance kFieldLength = Feet.of(54);
+    public static final Distance kFieldWidth = Feet.of(26);
+    public static final LinearAcceleration kGravity = MetersPerSecondPerSecond.of(9.81);
+  }
 
-	}
+  public static class SimulationConstants {
+    public static final int kSubsteps = 20;
+    public static final double kSlipEpsilon = 0.1;
+  }
 
   public static class OIConstants {
     public static final ControllerType controllerTypeDriver = ControllerType.XBOX;
@@ -80,6 +91,7 @@ public class Constants {
 
     public static final Distance kTrackWidth = Inches.of(21.75);
     public static final Distance kWheelBase = Inches.of(21.75);
+    public static final Translation2d kSize = new Translation2d(kWheelBase, kTrackWidth);
 
     public static final SwerveDriveKinematics kDriveKinematics =
         new SwerveDriveKinematics(
@@ -137,9 +149,6 @@ public class Constants {
             3,
             0.048 + 0.412);
 
-    public static final Mass kRobotMass = Kilograms.of(50);
-    public static final MomentOfInertia kRobotMOI = KilogramSquareMeters.of(1.29);
-
     public static final PIDConstants kDriveConstants = new PIDConstants(1.5, 0, 0);
     public static final PIDConstants kTurnConstants = new PIDConstants(0.5, 0, 0.02);
     public static final PPHolonomicDriveController kHolonomicController = new PPHolonomicDriveController(kDriveConstants, kTurnConstants);
@@ -152,11 +161,20 @@ public class Constants {
           new SwerveModuleVelocity(0, new Rotation2d(Math.PI / 4))
         };
 
-    public static final RobotConfig kRobotConfig = new RobotConfig(kRobotMass, kRobotMOI, SwerveModuleConstants.kModuleConfig, kTrackWidth);
+    public static final RobotConfig kDriveConfig = new RobotConfig(RobotConstants.kRobotMass, RobotConstants.kRobotMOI, SwerveModuleConstants.kModuleConfig, kTrackWidth);
   }
 
   public static final class SwerveModuleConstants {
     public static final Distance kWheelDiameter = Inches.of(3.75);
+
+    public static final double kBilletKineticCOF = 0.9;
+    public static final double kBilletStaticCOF = 1;
+
+    public static final double kSpikeKineticCOF = 0.9;
+    public static final double kSpikeStaticCOF = 1;
+
+    public static final double kKineticCOF = kBilletKineticCOF;
+    public static final double kStaticCOF = kBilletStaticCOF;
 
     public static final LinearVelocity kMaxSpeed = MetersPerSecond.of(5);
     public static final LinearVelocity kMaxResistanceThreshold = MetersPerSecond.of(0.07);
@@ -237,9 +255,9 @@ public class Constants {
     MK5N
   }
 
-	public static enum RenderMode {
-		ROBOT_MAIN,
-		ROBOT,
-		WIREFRAME
-	}
+  public static enum RenderMode {
+    ROBOT_MAIN,
+    ROBOT,
+    WIREFRAME
+  }
 }

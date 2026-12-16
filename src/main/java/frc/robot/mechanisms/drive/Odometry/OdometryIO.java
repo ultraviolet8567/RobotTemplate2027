@@ -1,6 +1,6 @@
 package frc.robot.mechanisms.drive.Odometry;
 
-import frc.robot.util.units.Acceleration2d;
+import frc.robot.util.geometry.Acceleration2d;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 
