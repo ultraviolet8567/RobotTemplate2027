@@ -10,13 +10,13 @@ import static org.wpilib.units.Units.MetersPerSecondPerSecond;
 import static org.wpilib.units.Units.Milliseconds;
 import static org.wpilib.units.Units.Radians;
 import static org.wpilib.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.Volts;
 
 import com.ctre.phoenix6.CANBus;
 import com.pathplanner.lib.config.ModuleConfig;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
-import frc.robot.Constants.MotorPreset;
 import frc.robot.util.Data.ChassisSpeeds;
 import frc.robot.util.Data.SwerveModuleGains;
 import frc.robot.util.Data.SwerveModulePreset;
@@ -27,9 +27,6 @@ import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.numbers.*;
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.system.LinearSystem;
-import org.wpilib.math.system.Models;
-import org.wpilib.simulation.DCMotorSim;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Distance;
@@ -38,8 +35,18 @@ import org.wpilib.units.measure.LinearVelocity;
 import org.wpilib.units.measure.Mass;
 import org.wpilib.units.measure.MomentOfInertia;
 import org.wpilib.units.measure.Time;
+import org.wpilib.units.measure.Voltage;
 
 public class Constants {
+  public static class RobotConstants {
+    public static final Time kRobotPeriod = Milliseconds.of(20);
+    public static final Voltage kNominalVoltage = Volts.of(12);
+  }
+
+	public static class SimulationConstants {
+
+	}
+
   public static class OIConstants {
     public static final ControllerType controllerTypeDriver = ControllerType.XBOX;
     public static final ControllerType controllerTypeOperator = ControllerType.XBOX;
@@ -51,28 +58,10 @@ public class Constants {
     public static final double kRumbleStrength = 0.025;
   }
 
-  public static class MotorPreset {
-    public final DCMotor motor;
-    public final double momentInertia;
-
-    public MotorPreset(DCMotor motor, double momentInertia) {
-      this.motor = motor;
-      this.momentInertia = momentInertia;
-    }
-
-    public LinearSystem<N2, N1, N2> getLinearSystem(double gearing) {
-      return Models.singleJointedArmFromPhysicalConstants(motor, momentInertia, gearing);
-    }
-
-    public DCMotorSim getMotorSim(double gearing) {
-      return new DCMotorSim(getLinearSystem(gearing), motor);
-    }
-  }
-
   public static class MotorConstants {
-    public static final MotorPreset kPresetNEO = new MotorPreset(DCMotor.getNEO(1), 0.005);
-    public static final MotorPreset kPresetKrakenX60 = new MotorPreset(DCMotor.getKrakenX60(1), 0.005);
-    public static final MotorPreset kPresetKrakenX44 = new MotorPreset(DCMotor.getKrakenX44(1), 0.005);
+    public static final DCMotor kPresetNEO = DCMotor.getNEO(1);
+    public static final DCMotor kPresetKrakenX60 = DCMotor.getKrakenX60(1);
+    public static final DCMotor kPresetKrakenX44 = DCMotor.getKrakenX44(1);
   }
 
   public static class DriveConstants {
@@ -192,22 +181,30 @@ public class Constants {
     public static final double kMK5NTurnGearRatio = 287.0 / 11.0;
     public static final double kMK4NTurnGearRatio = 75.0 / 4.0;
 
+    public static final MomentOfInertia kMK5NDriveMOI = KilogramSquareMeters.of(1);
+    public static final MomentOfInertia kMK5NTurnMOI = KilogramSquareMeters.of(1);
+
+    public static final MomentOfInertia kMK4NDriveMOI = KilogramSquareMeters.of(1);
+    public static final MomentOfInertia kMK4NTurnMOI = KilogramSquareMeters.of(1);
+
     public static final double[] kDriveGearRatios = kMK4NDriveGearRatios;
     public static final double kTurnGearRatio = kMK4NTurnGearRatio;
+    public static final MomentOfInertia kDriveMOI = kMK4NDriveMOI;
+    public static final MomentOfInertia kTurnMOI = kMK4NTurnMOI;
 
-    public static final MotorPreset kTurnMotor = MotorConstants.kPresetNEO;
-    public static final MotorPreset kDriveMotor = MotorConstants.kPresetNEO;
+    public static final DCMotor kTurnMotor = MotorConstants.kPresetNEO;
+    public static final DCMotor kDriveMotor = MotorConstants.kPresetNEO;
 
     public static final SwerveModuleGains kSparkMaxGains =
         new SwerveModuleGains(new PIDConstants(0.3, 0.0001, 0.1), new PIDConstants(0.0001, 0.0000005, 0.0001), 0.00215, new PIDConstants(2, 0.00005, 1));
 
     public static final SwerveModuleGains kTalonFXGains = new SwerveModuleGains(new PIDConstants(1, 0, 1), new PIDConstants(0.05, 0, 1), 0.2, new PIDConstants(4, 0, 12));
 
-    public static final ModuleConfig kModuleConfig = new ModuleConfig(kWheelDiameter.div(2), kMaxSpeed, 1, kDriveMotor.motor, Amps.of(40), 1);
+    public static final ModuleConfig kModuleConfig = new ModuleConfig(kWheelDiameter.div(2), kMaxSpeed, 1, kDriveMotor, Amps.of(40), 1);
   }
 
   public static class OdometryConstants {
-    public static final Time kOdometryPeriod = Milliseconds.of(5);
+    public static final Time kOdometryPeriod = Milliseconds.of(20);
   }
 
   public static class CANConstants {
@@ -239,4 +236,10 @@ public class Constants {
     MK4N,
     MK5N
   }
+
+	public static enum RenderMode {
+		ROBOT_MAIN,
+		ROBOT,
+		WIREFRAME
+	}
 }

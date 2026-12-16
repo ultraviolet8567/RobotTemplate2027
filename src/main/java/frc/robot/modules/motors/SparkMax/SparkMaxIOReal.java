@@ -10,7 +10,6 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
-import com.revrobotics.util.Signal;
 import org.wpilib.hardware.bus.CANPort;
 
 public class SparkMaxIOReal implements SparkMaxIO {
@@ -61,17 +60,17 @@ public class SparkMaxIOReal implements SparkMaxIO {
   }
 
   @Override
-  public Signal<Double> get() {
-    return motor.getAppliedOutput();
+  public double get() {
+    return motor.getAppliedOutput().get();
   }
 
   @Override
-  public Signal<Double> getPosition() {
-    return encoder.getPosition();
+  public double getPosition() {
+    return encoder.getPosition().get();
   }
 
   @Override
-  public Signal<Double> getVelocity() {
-    return encoder.getVelocity();
+  public double getVelocity() {
+    return encoder.getVelocity().get();
   }
 }

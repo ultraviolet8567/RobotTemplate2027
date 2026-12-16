@@ -1,8 +1,10 @@
-package frc.robot.subsystems.drive.SwerveModule;
+package frc.robot.mechanisms.drive.SwerveModule;
 
 import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.Seconds;
 
+import frc.robot.Constants.RobotConstants;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.Robot;
 import frc.robot.util.MathHelper;
@@ -36,7 +38,7 @@ public class SwerveModule implements Mechanism {
     }
     setRotation(targetRotation);
 
-    io.update(Robot.DEFAULT_PERIOD);
+    io.update(RobotConstants.kRobotPeriod.in(Seconds));
 
     Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/TargetPosition", targetPosition);
     Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/CurrentPosition", io.getPosition());

@@ -1,7 +1,6 @@
 package frc.robot.modules.motors.SparkMax;
 
 import com.revrobotics.spark.ClosedLoopSlot;
-import com.revrobotics.util.Signal;
 
 public interface SparkMaxIO {
   public default void update(double dt) {}
@@ -18,15 +17,15 @@ public interface SparkMaxIO {
 
   public default void setEncoderPosition(double position) {}
 
-  public default Signal<Double> get() {
-    return null;
+  public default double get() {
+    return 0.0;
   }
 
-  public default Signal<Double> getPosition() {
-    return null;
+  public default double getPosition() {
+    return 0.0;
   }
 
-  public default Signal<Double> getVelocity() {
-    return null;
+  public default double getVelocity() {
+    return 0.0;
   }
 }

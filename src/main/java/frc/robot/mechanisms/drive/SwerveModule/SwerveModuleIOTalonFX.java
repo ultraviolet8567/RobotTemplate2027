@@ -1,4 +1,4 @@
-package frc.robot.subsystems.drive.SwerveModule;
+package frc.robot.mechanisms.drive.SwerveModule;
 
 import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.MetersPerSecond;
@@ -12,6 +12,7 @@ import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.Slot1Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.configs.VoltageConfigs;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.CANcoder;
@@ -19,6 +20,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import frc.robot.Constants.CANConstants;
+import frc.robot.Constants.RobotConstants;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.util.Data.SwerveModulePreset;
 import org.wpilib.math.geometry.Rotation2d;
@@ -45,6 +47,7 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
     turnConfig = new TalonFXConfiguration();
 
     driveConfig.withCurrentLimits(new CurrentLimitsConfigs().withStatorCurrentLimit(120).withStatorCurrentLimitEnable(true).withSupplyCurrentLimit(40).withSupplyCurrentLimitEnable(true));
+    driveConfig.withVoltage(new VoltageConfigs().withPeakForwardVoltage(RobotConstants.kNominalVoltage).withPeakReverseVoltage(RobotConstants.kNominalVoltage));
     driveConfig.withMotorOutput(
         new MotorOutputConfigs().withInverted(preset.driveInverted ? InvertedValue.CounterClockwise_Positive : InvertedValue.Clockwise_Positive).withNeutralMode(NeutralModeValue.Brake));
     driveConfig.withFeedback(new FeedbackConfigs().withSensorToMechanismRatio(preset.driveRatio));
@@ -58,6 +61,7 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
         new Slot1Configs().withKP(SwerveModuleConstants.kTalonFXGains.lock().kP).withKI(SwerveModuleConstants.kTalonFXGains.lock().kI).withKD(SwerveModuleConstants.kTalonFXGains.lock().kD));
 
     turnConfig.withCurrentLimits(new CurrentLimitsConfigs().withStatorCurrentLimit(120).withStatorCurrentLimitEnable(true).withSupplyCurrentLimit(40).withSupplyCurrentLimitEnable(true));
+    turnConfig.withVoltage(new VoltageConfigs().withPeakForwardVoltage(RobotConstants.kNominalVoltage).withPeakReverseVoltage(RobotConstants.kNominalVoltage));
     turnConfig.withMotorOutput(
         new MotorOutputConfigs().withInverted(preset.turnInverted ? InvertedValue.CounterClockwise_Positive : InvertedValue.Clockwise_Positive).withNeutralMode(NeutralModeValue.Brake));
     turnConfig.withFeedback(new FeedbackConfigs().withSensorToMechanismRatio(preset.turnRatio));

@@ -1,6 +1,8 @@
-package frc.robot.subsystems.drive.Odometry;
+package frc.robot.mechanisms.drive.Odometry;
 
-import frc.robot.Robot;
+import static org.wpilib.units.Units.Seconds;
+
+import frc.robot.Constants.OdometryConstants;
 import frc.robot.util.units.Acceleration2d;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
@@ -29,7 +31,7 @@ public class Odometry implements Mechanism {
 
   public void periodic() {
     Logger.recordOutput(getName() + "/CurrentPose", getPose());
-    io.update(Robot.DEFAULT_PERIOD);
+    io.update(OdometryConstants.kOdometryPeriod.in(Seconds));
   }
 
   public void setHeading(Rotation2d heading) {

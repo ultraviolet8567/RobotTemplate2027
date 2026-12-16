@@ -1,16 +1,18 @@
-package frc.robot.subsystems.drive.SwerveModule;
+package frc.robot.mechanisms.drive.SwerveModule;
 
 import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.MetersPerSecond;
 import static org.wpilib.units.Units.Rotations;
 import static org.wpilib.units.Units.RotationsPerMinute;
 import static org.wpilib.units.Units.RotationsPerSecond;
+import static org.wpilib.units.Units.Volts;
 
 import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import frc.robot.Constants.CANConstants;
 import frc.robot.Constants.MotorConstants;
+import frc.robot.Constants.RobotConstants;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.modules.motors.SparkMax.SparkMaxIO;
 import frc.robot.modules.motors.SparkMax.SparkMaxIOReal;
@@ -35,7 +37,7 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     driveConfig = new SparkMaxConfig();
     turnConfig = new SparkMaxConfig();
 
-    driveConfig.voltageCompensation(12.0);
+    driveConfig.voltageCompensation(RobotConstants.kNominalVoltage.in(Volts));
     driveConfig.smartCurrentLimit(40);
     driveConfig.inverted(preset.driveInverted);
     driveConfig.idleMode(IdleMode.kBrake);
@@ -44,7 +46,7 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     driveConfig.closedLoop.feedForward.kV(SwerveModuleConstants.kSparkMaxGains.driveV(), ClosedLoopSlot.kSlot0);
     driveConfig.closedLoop.pid(SwerveModuleConstants.kSparkMaxGains.lock().kP, SwerveModuleConstants.kSparkMaxGains.lock().kI, SwerveModuleConstants.kSparkMaxGains.lock().kD, ClosedLoopSlot.kSlot1);
 
-    turnConfig.voltageCompensation(12.0);
+    turnConfig.voltageCompensation(RobotConstants.kNominalVoltage.in(Volts));
     turnConfig.smartCurrentLimit(40);
     turnConfig.inverted(preset.turnInverted);
     turnConfig.idleMode(IdleMode.kBrake);
@@ -56,8 +58,8 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
       driveMotor = new SparkMaxIOReal(CANConstants.kCANPort, preset.drivePort, driveConfig);
       turnMotor = new SparkMaxIOReal(CANConstants.kCANPort, preset.turnPort, turnConfig);
     } else {
-      driveMotor = new SparkMaxIOSim(CANConstants.kCANPort, preset.drivePort, driveConfig, MotorConstants.kPresetNEO.motor, MotorConstants.kPresetNEO.getMotorSim(preset.driveRatio));
-      turnMotor = new SparkMaxIOSim(CANConstants.kCANPort, preset.turnPort, turnConfig, MotorConstants.kPresetNEO.motor, MotorConstants.kPresetNEO.getMotorSim(preset.turnRatio));
+      driveMotor = new SparkMaxIOSim(CANConstants.kCANPort, preset.drivePort, driveConfig, MotorConstants.kPresetNEO, preset.driveRatio, SwerveModuleConstants.kDriveMOI);
+      turnMotor = new SparkMaxIOSim(CANConstants.kCANPort, preset.turnPort, turnConfig, MotorConstants.kPresetNEO, preset.turnRatio, SwerveModuleConstants.kTurnMOI);
     }
 
     resetEncoder();
@@ -85,7 +87,7 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     AngularVelocity angular = RotationsPerSecond.of(velocity.in(MetersPerSecond) / preset.distancePerRotation.in(Meters));
     driveMotor.setVelocity(angular.in(RotationsPerMinute) * preset.driveRatio, ClosedLoopSlot.kSlot0);
 
-    Logger.recordOutput("Swerve/Modules/" + getName() + "/DriveOutput", driveMotor.get().get());
+    Logger.recordOutput("Swerve/Modules/" + getName() + "/DriveOutput", driveMotor.get());
   }
 
   @Override
@@ -121,7 +123,7 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
 
   @Override
   public Rotation2d getRotation() {
-    return new Rotation2d(Rotations.of(turnMotor.getPosition().get() / preset.turnRatio));
+    return new Rotation2d(Rotations.of(turnMotor.getPosition() / preset.turnRatio));
   }
 
   @Override
@@ -138,13 +140,13 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
 
   @Override
   public LinearVelocity getVelocity() {
-    AngularVelocity velocity = RotationsPerMinute.of(driveMotor.getVelocity().get());
+    AngularVelocity velocity = RotationsPerMinute.of(driveMotor.getVelocity());
     return MetersPerSecond.of(velocity.in(RotationsPerSecond) * preset.distancePerRotation.in(Meters) / preset.driveRatio);
   }
 
   @Override
   public Distance getPosition() {
-    Angle position = Rotations.of(driveMotor.getPosition().get());
+    Angle position = Rotations.of(driveMotor.getPosition());
     return Meters.of(position.in(Rotations) * preset.distancePerRotation.in(Meters) / preset.driveRatio);
   }
 }

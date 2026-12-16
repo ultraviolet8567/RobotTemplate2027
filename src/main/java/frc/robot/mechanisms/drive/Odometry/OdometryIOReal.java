@@ -1,9 +1,9 @@
-package frc.robot.subsystems.drive.Odometry;
+package frc.robot.mechanisms.drive.Odometry;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
 import frc.robot.Constants.CANConstants;
 import frc.robot.Constants.DriveConstants;
-import frc.robot.subsystems.drive.Swerve;
+import frc.robot.mechanisms.drive.Swerve;
 import frc.robot.util.units.Acceleration2d;
 import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
 import org.wpilib.math.geometry.Pose2d;

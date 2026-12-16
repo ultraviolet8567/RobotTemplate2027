@@ -1,11 +1,11 @@
 package frc.robot;
 
 import frc.robot.Constants.DriveConstants;
-import frc.robot.subsystems.drive.Odometry.Odometry;
-import frc.robot.subsystems.drive.Odometry.OdometryIOReal;
-import frc.robot.subsystems.drive.Odometry.OdometryIOSim;
-import frc.robot.subsystems.drive.Swerve;
-import frc.robot.subsystems.drive.SwerveModule.SwerveModuleIOSparkMax;
+import frc.robot.mechanisms.drive.Swerve;
+import frc.robot.mechanisms.drive.Odometry.Odometry;
+import frc.robot.mechanisms.drive.Odometry.OdometryIOReal;
+import frc.robot.mechanisms.drive.Odometry.OdometryIOSim;
+import frc.robot.mechanisms.drive.SwerveModule.SwerveModuleIOSparkMax;
 import frc.robot.util.Data.ChassisSpeeds;
 import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.framework.RobotBase;
