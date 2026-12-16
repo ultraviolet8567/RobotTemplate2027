@@ -1,6 +1,8 @@
 package frc.robot.simulation;
 
 import frc.robot.Constants.RenderMode;
+import frc.robot.util.SimulationHelper;
+
 import org.dyn4j.dynamics.Body;
 import org.dyn4j.geometry.Transform;
 import org.wpilib.math.geometry.Pose2d;
@@ -34,9 +36,9 @@ public class FieldBody extends Body {
     this.renderMode = renderMode;
   }
 
-  public void setPose(Pose2d pose) {
-    setTransform(SimulationHelpers.poseToTransform(pose));
-  }
+	public void setPose(Pose2d pose) {
+		setTransform(SimulationHelper.poseToTransform(pose));
+	}
 
   public String getName() {
     return this.name;
@@ -80,7 +82,7 @@ public class FieldBody extends Body {
   private void renderWireframe(Field2d field) {}
 
   private void renderRobot(FieldObject2d object) {
-    object.setPose(SimulationHelpers.transformToPose(getTransform()));
+    object.setPose(SimulationHelper.transformToPose(getTransform()));
   }
 
   public FieldBody copy() {
