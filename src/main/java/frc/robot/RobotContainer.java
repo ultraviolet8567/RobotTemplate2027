@@ -5,6 +5,7 @@ import frc.robot.subsystems.drive.Odometry.Odometry;
 import frc.robot.subsystems.drive.Odometry.OdometryIOReal;
 import frc.robot.subsystems.drive.Odometry.OdometryIOSim;
 import frc.robot.subsystems.drive.Swerve;
+import frc.robot.subsystems.drive.SwerveDriveSim;
 import frc.robot.subsystems.drive.SwerveModule.SwerveModuleIOSparkMax;
 import frc.robot.util.Data.ChassisSpeeds;
 import org.wpilib.command3.button.CommandXboxController;
@@ -18,18 +19,23 @@ public class RobotContainer {
   public static final CommandXboxController driver = new CommandXboxController(Constants.OIConstants.kDriverControllerPort);
   public static final CommandXboxController operator = new CommandXboxController(Constants.OIConstants.kOperatorControllerPort);
 
+  private final SwerveDriveSim sim;
+  private final OdometryIOSim odometrySim;
   private ChassisSpeeds driveSpeeds = DriveConstants.kTeleOpSpeeds;
 
   public RobotContainer() {
-    swerve =
-        new Swerve(
-            new SwerveModuleIOSparkMax(DriveConstants.kModuleFL),
-            new SwerveModuleIOSparkMax(DriveConstants.kModuleFR),
-            new SwerveModuleIOSparkMax(DriveConstants.kModuleBL),
-            new SwerveModuleIOSparkMax(DriveConstants.kModuleBR));
+    var moduleFL = new SwerveModuleIOSparkMax(DriveConstants.kModuleFL);
+    var moduleFR = new SwerveModuleIOSparkMax(DriveConstants.kModuleFR);
+    var moduleBL = new SwerveModuleIOSparkMax(DriveConstants.kModuleBL);
+    var moduleBR = new SwerveModuleIOSparkMax(DriveConstants.kModuleBR);
+    swerve = new Swerve(moduleFL, moduleFR, moduleBL, moduleBR);
     if (RobotBase.isSimulation()) {
-      odometry = new Odometry(new OdometryIOSim(swerve));
+      sim = new SwerveDriveSim(moduleFL, moduleFR, moduleBL, moduleBR);
+      odometrySim = new OdometryIOSim(swerve);
+      odometry = new Odometry(odometrySim);
     } else {
+      sim = null;
+      odometrySim = null;
       odometry = new Odometry(new OdometryIOReal(swerve));
     }
 
@@ -50,6 +56,12 @@ public class RobotContainer {
 
     configureAutos();
     configureBindings();
+  }
+
+  public void simulationPeriodic() {
+    if (sim == null) return;
+    sim.update();
+    odometrySim.updateSensors(sim.getPose().getRotation(), sim.getAcceleration());
   }
 
   private void configureAutos() {}

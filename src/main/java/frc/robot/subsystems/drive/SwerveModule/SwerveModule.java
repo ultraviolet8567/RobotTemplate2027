@@ -36,7 +36,8 @@ public class SwerveModule implements Mechanism {
     }
     setRotation(targetRotation);
 
-    io.update(Robot.DEFAULT_PERIOD);
+    // The simulation advances all modules together in smaller steps.
+    if (Robot.isReal()) io.update(Robot.DEFAULT_PERIOD);
 
     Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/TargetPosition", targetPosition);
     Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/CurrentPosition", io.getPosition());
@@ -92,7 +93,7 @@ public class SwerveModule implements Mechanism {
   }
 
   public void setDriveCoast() {
-    io.setDriveBraked(true);
+    io.setDriveBraked(false);
   }
 
   public void setTurnCoast() {

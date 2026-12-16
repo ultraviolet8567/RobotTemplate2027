@@ -10,7 +10,7 @@ import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import frc.robot.Constants.CANConstants;
-import frc.robot.Constants.MotorConstants;
+import frc.robot.Constants.SimulationConstants;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.modules.motors.SparkMax.SparkMaxIO;
 import frc.robot.modules.motors.SparkMax.SparkMaxIOReal;
@@ -56,12 +56,26 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
       driveMotor = new SparkMaxIOReal(CANConstants.kCANPort, preset.drivePort, driveConfig);
       turnMotor = new SparkMaxIOReal(CANConstants.kCANPort, preset.turnPort, turnConfig);
     } else {
-      driveMotor = new SparkMaxIOSim(CANConstants.kCANPort, preset.drivePort, driveConfig, MotorConstants.kPresetNEO, preset.driveRatio);
-      turnMotor = new SparkMaxIOSim(CANConstants.kCANPort, preset.turnPort, turnConfig, MotorConstants.kPresetNEO, preset.turnRatio);
+      // Avoid substep-to-substep output reversals in the simulated SPARK loops.
+      driveConfig.closedLoop.d(SimulationConstants.kDriveD, ClosedLoopSlot.kSlot0);
+      driveConfig.closedLoop.p(SimulationConstants.kLockP, ClosedLoopSlot.kSlot1);
+      driveConfig.closedLoop.d(SimulationConstants.kLockD, ClosedLoopSlot.kSlot1);
+      turnConfig.closedLoop.d(SimulationConstants.kTurnD, ClosedLoopSlot.kSlot0);
+      driveMotor = new SparkMaxIOSim(CANConstants.kCANPort, preset.drivePort, driveConfig, SwerveModuleConstants.kDriveMotor, preset.driveRatio);
+      turnMotor = new SparkMaxIOSim(CANConstants.kCANPort, preset.turnPort, turnConfig, SwerveModuleConstants.kTurnMotor, preset.turnRatio);
     }
 
     resetEncoder();
     turnMotor.setEncoderPosition(0);
+  }
+
+  public record SimMotors(SparkMaxIOSim drive, SparkMaxIOSim turn, double radius) {}
+
+  public SimMotors getSimMotors() {
+    if (driveMotor instanceof SparkMaxIOSim drive && turnMotor instanceof SparkMaxIOSim turn) {
+      return new SimMotors(drive, turn, preset.wheelDiameter.in(Meters) / 2);
+    }
+    throw new IllegalStateException("Simulated motors are unavailable on hardware");
   }
 
   @Override
@@ -126,7 +140,8 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
 
   @Override
   public Rotation2d getAbsoluteRotation() {
-    return getRotation().div(preset.turnRatio);
+    // Relative-only test chassis. getRotation already accounts for gearing.
+    return getRotation();
     // double angle = turnMotor.getAnalog().getVoltage().get() / 3.3;
     // Logger.recordOutput("Swerve/Modules/" + getName() + "/EncoderVoltage",
     // turnMotor.getAnalog().getVoltage().get());

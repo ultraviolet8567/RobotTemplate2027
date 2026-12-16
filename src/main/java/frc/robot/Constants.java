@@ -21,6 +21,7 @@ import frc.robot.util.Data.ChassisSpeeds;
 import frc.robot.util.Data.SwerveModuleGains;
 import frc.robot.util.Data.SwerveModulePreset;
 import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
@@ -204,6 +205,30 @@ public class Constants {
     public static final SwerveModuleGains kTalonFXGains = new SwerveModuleGains(new PIDConstants(1, 0, 1), new PIDConstants(0.05, 0, 1), 0.2, new PIDConstants(4, 0, 12));
 
     public static final ModuleConfig kModuleConfig = new ModuleConfig(kWheelDiameter.div(2), kMaxSpeed, 1, kDriveMotor.motor, Amps.of(40), 1);
+  }
+
+  public static final class SimulationConstants {
+    public static final double kLoopSeconds = Robot.DEFAULT_PERIOD;
+    public static final int kSubsteps = 20;
+
+    // Simulation-only gains for the 1 ms REV controller updates
+    public static final double kDriveD = 1e-7;
+    public static final double kTurnD = 0.0001;
+    public static final double kLockP = 0.4;
+    public static final double kLockD = 0.03;
+
+    // Starting estimates for the battery and tire model
+    public static final double kBatteryVoltage = 12.6;
+    public static final double kBatteryResistance = 0.018; // Ohms
+    public static final double kLongitudinalStiffness = 1100.0; // N per m/s of slip
+    public static final double kLateralStiffness = 1100.0;
+
+    // Field and outside bumper dimensions in meters
+    public static final double kFieldLength = 16.54;
+    public static final double kFieldWidth = 8.21;
+    public static final double kBumperLength = 0.86;
+    public static final double kBumperWidth = 0.86;
+    public static final Pose2d kStartPose = new Pose2d(2.0, kFieldWidth / 2, new Rotation2d());
   }
 
   public static class OdometryConstants {

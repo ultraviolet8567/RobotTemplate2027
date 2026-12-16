@@ -1,5 +1,6 @@
 package frc.robot.commands;
 
+import static org.wpilib.units.Units.MetersPerSecond;
 import static org.wpilib.units.Units.Radians;
 
 import frc.robot.Constants.DriveConstants;
@@ -66,6 +67,15 @@ public class ManualTeleOp implements CustomCommand {
     // OIConstants.kRumbleStrength).getCommand("Right Rumble"));
   }
 
+  // During a spin the chassis center can be stationary while all four wheels are moving
+  private boolean wheelsStopped() {
+    double threshold = SwerveModuleConstants.kMaxResistanceThreshold.in(MetersPerSecond);
+    for (var module : swerve.getVelocities()) {
+      if (Math.abs(module.velocity) >= threshold) return false;
+    }
+    return true;
+  }
+
   @Override
   public void execute() {
     Translation2d drive = driveControl.get();
@@ -92,7 +102,7 @@ public class ManualTeleOp implements CustomCommand {
 
     double turnVel = turn.getY();
 
-    if (setpointControl.get() && turnControl.get().getAngle().isPresent()) {
+    if (setpointControl.get() && turn.getAngle().isPresent()) {
       turnVel = 0;
 
       Rotation2d error = MathHelper.minDist360(heading, turn.getAngle().get());
@@ -114,7 +124,7 @@ public class ManualTeleOp implements CustomCommand {
       return;
     }
 
-    boolean hold = drive.getNorm() == 0 && turn.getNorm() == 0 && MathHelper.chassisVelocity(swerve.getChassisVelocities()).compareTo(SwerveModuleConstants.kMaxResistanceThreshold) < 0;
+    boolean hold = drive.getNorm() == 0 && turn.getNorm() == 0 && wheelsStopped();
 
     Logger.recordOutput("Control/Hold?", hold);
     Logger.recordOutput("Control/DriveSpeed", driveVelocity);

@@ -45,7 +45,7 @@ public class SparkMaxIOReal implements SparkMaxIO {
 
   @Override
   public void setVelocity(double velocity, ClosedLoopSlot slot) {
-    control.setSetpoint(velocity, ControlType.kVelocity);
+    control.setSetpoint(velocity, ControlType.kVelocity, slot);
   }
 
   @Override

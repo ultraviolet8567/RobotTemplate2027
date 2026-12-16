@@ -20,16 +20,15 @@ public class Odometry implements Mechanism {
   }
 
   public Command resetHeadingCommand() {
-    return run(
-            coroutine -> {
-              resetHeading();
-            })
+    return run(coroutine -> {
+          resetHeading();
+        })
         .named("ResetHeading");
   }
 
   public void periodic() {
-    Logger.recordOutput(getName() + "/CurrentPose", getPose());
     io.update(Robot.DEFAULT_PERIOD);
+    Logger.recordOutput(getName() + "/CurrentPose", getPose());
   }
 
   public void setHeading(Rotation2d heading) {
