@@ -24,7 +24,6 @@ public class Swerve implements Mechanism {
   private final SwerveModule moduleFL, moduleBL, moduleFR, moduleBR;
 
   private ManualTeleOp manualTeleOp;
-  private Rumble leftRumble, rightRumble;
 
   public Swerve(SwerveModuleIO moduleFL, SwerveModuleIO moduleFR, SwerveModuleIO moduleBL, SwerveModuleIO moduleBR) {
     System.out.println("[Init] Creating Swerve");
