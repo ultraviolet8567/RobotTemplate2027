@@ -193,8 +193,8 @@ public class Constants {
     public static final MomentOfInertia kMK5NDriveMOI = KilogramSquareMeters.of(1);
     public static final MomentOfInertia kMK5NTurnMOI = KilogramSquareMeters.of(1);
 
-    public static final MomentOfInertia kMK4NDriveMOI = KilogramSquareMeters.of(0.1);
-    public static final MomentOfInertia kMK4NTurnMOI = KilogramSquareMeters.of(0.1);
+    public static final MomentOfInertia kMK4NDriveMOI = KilogramSquareMeters.of(0.0005);
+    public static final MomentOfInertia kMK4NTurnMOI = KilogramSquareMeters.of(0.0005);
 
     public static final double[] kDriveGearRatios = kMK4NDriveGearRatios;
     public static final double kTurnGearRatio = kMK4NTurnGearRatio;
