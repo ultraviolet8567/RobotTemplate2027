@@ -10,6 +10,8 @@ import frc.robot.util.MathHelper;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.framework.RobotBase;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
@@ -32,12 +34,19 @@ public class SwerveModule implements Mechanism {
   }
 
   public void periodic() {
-    if (MathHelper.atAngle(getRotation(), getAbsoluteRotation(), SwerveModuleConstants.kAllowedTurnError)) {
-      resetEncoder();
-    }
-    setRotation(targetRotation);
+    // if (MathHelper.atAngle(getRotation(), getAbsoluteRotation(), SwerveModuleConstants.kAllowedTurnError)) {
+    //   resetEncoder(); // no for real robot rn
+    // }
 
-    io.update(RobotConstants.kRobotPeriod.in(Seconds));
+    if (RobotState.isEnabled()) {
+      setRotation(targetRotation);
+    } else {
+      stop();
+      updatePosition();
+      targetRotation(getRotation());
+    }
+
+    if (RobotBase.isReal()) io.update(RobotConstants.kRobotPeriod.in(Seconds));
 
     Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/TargetPosition", targetPosition);
     Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/CurrentPosition", io.getPosition());
@@ -93,7 +102,7 @@ public class SwerveModule implements Mechanism {
   }
 
   public void setDriveCoast() {
-    io.setDriveBraked(true);
+    io.setDriveBraked(false);
   }
 
   public void setTurnCoast() {
