@@ -79,7 +79,7 @@ public class RobotBody extends FieldBody {
       Vector2 forceDirection = wheelForce.getForce().getNormalized();
 
       MotorSimIO driveMotor = (MotorSimIO) module.getDriveMotor();
-      driveMotor.setLoad(NewtonMeters.of(torque * forward.dot(forceDirection)));
+      //driveMotor.setLoad(NewtonMeters.of(torque * forward.dot(forceDirection)));
     }
   }
 }

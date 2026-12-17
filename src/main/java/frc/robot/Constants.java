@@ -42,7 +42,7 @@ public class Constants {
     public static final Voltage kNominalVoltage = Volts.of(12);
 
     public static final Mass kRobotMass = Kilograms.of(50);
-    public static final MomentOfInertia kRobotMOI = KilogramSquareMeters.of(1.29);
+    public static final MomentOfInertia kRobotMOI = KilogramSquareMeters.of(5);
   }
 
   public static class FieldConstants {
@@ -75,7 +75,7 @@ public class Constants {
 
   public static class DriveConstants {
     public static final int kGear = 1;
-    public static final boolean fieldOriented = true;
+    public static final boolean fieldOriented = false;
 
     public static final LinearVelocity kDriveMaxSpeed = MetersPerSecond.of(5);
     public static final AngularVelocity kTurnMaxSpeed = RadiansPerSecond.of(5 * Math.PI);
@@ -90,6 +90,8 @@ public class Constants {
     public static final Distance kTrackWidth = Inches.of(21.75);
     public static final Distance kWheelBase = Inches.of(21.75);
     public static final Translation2d kSize = new Translation2d(kWheelBase, kTrackWidth);
+
+    public static final String[] kModuleNames = new String[] {"SwerveModuleFL", "SwerveModuleFR", "SwerveModuleBL", "SwerveModuleBR"};
 
     public static final SwerveDriveKinematics kDriveKinematics =
         new SwerveDriveKinematics(
@@ -165,15 +167,6 @@ public class Constants {
   public static final class SwerveModuleConstants {
     public static final Distance kWheelDiameter = Inches.of(3.75);
 
-    public static final double kBilletKineticCOF = 0.9;
-    public static final double kBilletStaticCOF = 1;
-
-    public static final double kSpikeKineticCOF = 0.9;
-    public static final double kSpikeStaticCOF = 1;
-
-    public static final double kKineticCOF = kBilletKineticCOF;
-    public static final double kStaticCOF = kBilletStaticCOF;
-
     public static final LinearVelocity kMaxSpeed = MetersPerSecond.of(5);
     public static final LinearVelocity kMaxResistanceThreshold = MetersPerSecond.of(0.07);
 
@@ -200,13 +193,22 @@ public class Constants {
     public static final MomentOfInertia kMK5NDriveMOI = KilogramSquareMeters.of(1);
     public static final MomentOfInertia kMK5NTurnMOI = KilogramSquareMeters.of(1);
 
-    public static final MomentOfInertia kMK4NDriveMOI = KilogramSquareMeters.of(1);
-    public static final MomentOfInertia kMK4NTurnMOI = KilogramSquareMeters.of(1);
+    public static final MomentOfInertia kMK4NDriveMOI = KilogramSquareMeters.of(0.1);
+    public static final MomentOfInertia kMK4NTurnMOI = KilogramSquareMeters.of(0.1);
 
     public static final double[] kDriveGearRatios = kMK4NDriveGearRatios;
     public static final double kTurnGearRatio = kMK4NTurnGearRatio;
     public static final MomentOfInertia kDriveMOI = kMK4NDriveMOI;
     public static final MomentOfInertia kTurnMOI = kMK4NTurnMOI;
+
+		public static final double kBilletKineticCOF = 0.9;
+    public static final double kBilletStaticCOF = 1;
+
+    public static final double kSpikeKineticCOF = 0.9;
+    public static final double kSpikeStaticCOF = 1;
+
+    public static final double kKineticCOF = kBilletKineticCOF;
+    public static final double kStaticCOF = kBilletStaticCOF;
 
     public static final DCMotor kTurnMotor = MotorConstants.kPresetNEO;
     public static final DCMotor kDriveMotor = MotorConstants.kPresetNEO;

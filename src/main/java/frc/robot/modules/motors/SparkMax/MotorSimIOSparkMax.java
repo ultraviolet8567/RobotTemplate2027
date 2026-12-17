@@ -36,7 +36,7 @@ public class MotorSimIOSparkMax implements MotorSimIO {
     plant.setInputVoltage(dutyVoltage - load);
     plant.update(dt);
 
-    simMotor.iterate(getVelocity(), battery, dt);
+    simMotor.iterate(Units.radiansPerSecondToRotationsPerMinute(plant.getAngularVelocity()*plant.getGearing()), battery, dt);
   }
 
   @Override
@@ -67,6 +67,7 @@ public class MotorSimIOSparkMax implements MotorSimIO {
   @Override
   public void setEncoderPosition(double position) {
     plant.setAngle(Units.rotationsToRadians(position / plant.getGearing()));
+		simMotor.setPosition(position);
     realMotor.setEncoderPosition(position);
   }
 
@@ -82,11 +83,11 @@ public class MotorSimIOSparkMax implements MotorSimIO {
 
   @Override
   public double getPosition() {
-    return Units.radiansToRotations(plant.getAngularPosition() * plant.getGearing());
+    return simMotor.getPosition();
   }
 
   @Override
   public double getVelocity() {
-    return Units.radiansPerSecondToRotationsPerMinute(plant.getAngularVelocity() * plant.getGearing());
+    return simMotor.getVelocity();
   }
 }

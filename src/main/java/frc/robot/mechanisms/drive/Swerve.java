@@ -48,7 +48,9 @@ public class Swerve implements Mechanism {
     Scheduler.getDefault().addPeriodic(this::periodic);
   }
 
-  public void periodic() {}
+  public void periodic() {
+		Logger.recordOutput(getName()+"/SwerveVelocities", getVelocities());
+	}
 
   public void setVelocities(SwerveModuleVelocity[] moduleStates) {
     moduleStates = SwerveDriveKinematics.desaturateWheelVelocities(moduleStates, SwerveModuleConstants.kMaxSpeed);

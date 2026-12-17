@@ -16,7 +16,7 @@ public class Robot extends LoggedOpModeRobot {
   public final RobotContainer container;
 
   public Robot() {
-    Logger.addDataReceiver(new WPILOGWriter("/home/systemcore/logs/"));
+    if (RobotBase.isReal()) Logger.addDataReceiver(new WPILOGWriter("/home/systemcore/logs/"));
     Logger.addDataReceiver(new NT4Publisher());
     Logger.start();
 
