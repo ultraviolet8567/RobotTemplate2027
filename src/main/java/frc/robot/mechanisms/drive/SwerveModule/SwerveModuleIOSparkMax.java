@@ -63,9 +63,14 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
       turnMotor.setEncoderPosition(0);
     } else {
       var gains = SwerveModuleConstants.kSparkMaxGains;
+
       MotorSimIOSparkMax.convertPIDTimeUnits(driveConfig, gains.drive(), ClosedLoopSlot.kSlot0);
       MotorSimIOSparkMax.convertPIDTimeUnits(driveConfig, gains.lock(), ClosedLoopSlot.kSlot1);
-      MotorSimIOSparkMax.convertPIDTimeUnits(driveConfig, gains.turn(), ClosedLoopSlot.kSlot2);
+      MotorSimIOSparkMax.convertPIDTimeUnits(turnConfig, gains.turn(), ClosedLoopSlot.kSlot0);
+
+      turnConfig.closedLoop.iZone(
+          SwerveModuleConstants.kAllowedTurnError.in(Rotations) * preset.turnRatio,
+          ClosedLoopSlot.kSlot0);
 
       driveMotor = new MotorSimIOSparkMax(CANPort.CAN_S2, preset.drivePort, driveConfig, SwerveModuleConstants.kDriveMotor, preset.driveRatio, SwerveModuleConstants.kDriveMOI);
       turnMotor = new MotorSimIOSparkMax(CANPort.CAN_S2, preset.turnPort, turnConfig, SwerveModuleConstants.kTurnMotor, preset.turnRatio, SwerveModuleConstants.kTurnMOI);

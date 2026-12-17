@@ -53,11 +53,7 @@ public class SwerveModule implements Mechanism {
   }
 
   public void setRotation(Rotation2d rotation) {
-    if (MathHelper.atAngle(getRotation(), rotation, SwerveModuleConstants.kAllowedTurnError)) {
-      io.stopTurn();
-    } else {
-      io.setRotation(rotation);
-    }
+    io.setRotation(rotation);
   }
 
   public void setVelocity(LinearVelocity velocity) {

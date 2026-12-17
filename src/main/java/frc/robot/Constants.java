@@ -75,7 +75,7 @@ public class Constants {
 
   public static class DriveConstants {
     public static final int kGear = 1;
-    public static final boolean fieldOriented = false;
+    public static final boolean fieldOriented = true;
 
     public static final LinearVelocity kDriveMaxSpeed = MetersPerSecond.of(5);
     public static final AngularVelocity kTurnMaxSpeed = RadiansPerSecond.of(5 * Math.PI);

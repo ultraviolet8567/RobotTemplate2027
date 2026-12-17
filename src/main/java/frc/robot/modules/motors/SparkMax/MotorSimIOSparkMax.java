@@ -2,7 +2,6 @@ package frc.robot.modules.motors.SparkMax;
 
 import static org.wpilib.units.Units.Amps;
 import static org.wpilib.units.Units.Milliseconds;
-import static org.wpilib.units.Units.Radian;
 import static org.wpilib.units.Units.Radians;
 import static org.wpilib.units.Units.RadiansPerSecond;
 import static org.wpilib.units.Units.Seconds;
