@@ -4,6 +4,7 @@ import static org.wpilib.units.Units.MetersPerSecond;
 
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.units.Measure;
 import org.wpilib.units.Unit;
@@ -75,5 +76,13 @@ public class MathHelper {
 
   public static boolean atAngle(Rotation2d value, Rotation2d target, Angle tolerance) {
     return abs(minDist360(value, target).getMeasure()).compareTo(tolerance) < 0;
+  }
+
+  public static LinearVelocity maxWheelSpeed(SwerveModuleVelocity[] velocities) {
+    double max = 0;
+    for (var module : velocities) {
+      max = Math.max(max, Math.abs(module.velocity));
+    }
+    return MetersPerSecond.of(max);
   }
 }

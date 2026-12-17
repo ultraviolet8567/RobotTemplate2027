@@ -14,6 +14,7 @@ import frc.robot.Constants.MotorConstants;
 import frc.robot.Constants.RobotConstants;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.modules.motors.MotorIO;
+import frc.robot.modules.motors.MotorSimIO;
 import frc.robot.modules.motors.SparkMax.MotorIOSparkMax;
 import frc.robot.modules.motors.SparkMax.MotorSimIOSparkMax;
 import frc.robot.util.Data.SwerveModulePreset;
@@ -58,13 +59,19 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     if (RobotBase.isReal()) {
       driveMotor = new MotorIOSparkMax(CANPort.CAN_S2, preset.drivePort, driveConfig);
       turnMotor = new MotorIOSparkMax(CANPort.CAN_S2, preset.turnPort, turnConfig);
-    } else {
-      driveMotor = new MotorSimIOSparkMax(CANPort.CAN_S2, preset.drivePort, driveConfig, MotorConstants.kPresetNEO, preset.driveRatio, SwerveModuleConstants.kDriveMOI);
-      turnMotor = new MotorSimIOSparkMax(CANPort.CAN_S2, preset.turnPort, turnConfig, MotorConstants.kPresetNEO, preset.turnRatio, SwerveModuleConstants.kTurnMOI);
-    }
 
-    resetEncoder();
-    turnMotor.setEncoderPosition(0);
+      turnMotor.setEncoderPosition(0);
+    } else {
+      var gains = SwerveModuleConstants.kSparkMaxGains;
+      MotorSimIOSparkMax.convertPIDTimeUnits(driveConfig, gains.drive(), ClosedLoopSlot.kSlot0);
+      MotorSimIOSparkMax.convertPIDTimeUnits(driveConfig, gains.lock(), ClosedLoopSlot.kSlot1);
+      MotorSimIOSparkMax.convertPIDTimeUnits(driveConfig, gains.turn(), ClosedLoopSlot.kSlot2);
+
+      driveMotor = new MotorSimIOSparkMax(CANPort.CAN_S2, preset.drivePort, driveConfig, SwerveModuleConstants.kDriveMotor, preset.driveRatio, SwerveModuleConstants.kDriveMOI);
+      turnMotor = new MotorSimIOSparkMax(CANPort.CAN_S2, preset.turnPort, turnConfig, SwerveModuleConstants.kTurnMotor, preset.turnRatio, SwerveModuleConstants.kTurnMOI);
+
+      resetEncoder();
+    }
   }
 
   @Override
@@ -149,7 +156,9 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
 
   @Override
   public Rotation2d getAbsoluteRotation() {
-    return getRotation().div(preset.turnRatio);
+    if (turnMotor instanceof MotorSimIO sim) return new Rotation2d(sim.getAngularPosition());
+
+    return getRotation();
     // double angle = turnMotor.getAnalog().getVoltage().get() / 3.3;
     // Logger.recordOutput("Swerve/Modules/" + getName() + "/EncoderVoltage",
     // turnMotor.getAnalog().getVoltage().get());

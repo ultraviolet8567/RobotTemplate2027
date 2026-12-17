@@ -93,7 +93,7 @@ public class ManualTeleOp implements CustomCommand {
 
     double turnVel = turn.getY();
 
-    if (setpointControl.get() && turnControl.get().getAngle().isPresent()) {
+    if (setpointControl.get() && turn.getAngle().isPresent()) {
       turnVel = 0;
 
       Rotation2d error = MathHelper.minDist360(heading, turn.getAngle().get());
