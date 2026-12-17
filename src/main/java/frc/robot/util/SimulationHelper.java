@@ -1,6 +1,8 @@
 package frc.robot.util;
 
+import static org.wpilib.units.Units.KilogramSquareMeters;
 import static org.wpilib.units.Units.Kilograms;
+import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.MetersPerSecond;
 import static org.wpilib.units.Units.MetersPerSecondPerSecond;
 import static org.wpilib.units.Units.Seconds;
@@ -49,44 +51,21 @@ public class SimulationHelper {
     return new Rotation(rotation.getRadians());
   }
 
-  public static Force calculateWheelForce(SwerveModuleIO module, Vector2 velocity, Rotation heading) {
-    double turnAngle = module.getRotation().getRadians() + heading.toRadians();
-    double dt = RobotConstants.kRobotPeriod.in(Seconds) / SimulationConstants.kSubsteps;
-
-    // Unit vectors based on the angle of the wheel
-    // Fore points in the same direction as the angle, and side is perpendicular to fore.
-    Vector2 fore = new Vector2(Math.cos(turnAngle), Math.sin(turnAngle));
-    Vector2 side = new Vector2(fore.y, -fore.x);
-
-    // Slip is the difference in velocity between two objects in contact
-    // For the forward slip (direction wheel rolls), compare the velocity of the wheel with the velocity the module
-    // For the side slip, you only need to consider the velocity of the module
-    double foreSlip = module.getVelocity().in(MetersPerSecond) - velocity.dot(fore);
-    double sideSlip = -velocity.dot(side);
-    Vector2 slip = fore.product(foreSlip).add(side.product(sideSlip));
-
-    // Weight/Force distributed on each of the 4 wheels
-    double gravity = FieldConstants.kGravity.in(MetersPerSecondPerSecond);
+  public static Vector2 calculateWheelForce(Vector2 forward, Vector2 velocity, double wheelSpeed, double dt) {
+    Vector2 side = new Vector2(-forward.y, forward.x);
+    double slip = wheelSpeed - velocity.dot(forward);
     double mass = RobotConstants.kRobotMass.in(Kilograms) / 4;
-    double weight = gravity * mass;
+    double normal = mass * FieldConstants.kGravity.in(MetersPerSecondPerSecond);
 
-    // This is the simulated felt based on the slip
-    Vector2 force = slip.product(mass / dt);
+    // A forward impulse accelerates the chassis AND slows the wheel. Both reduce slip.
+    double radius = SwerveModuleConstants.kWheelDiameter.in(Meters) / 2;
+    double inertia = SwerveModuleConstants.kDriveMOI.in(KilogramSquareMeters);
+    double effectiveMass = 1 / (1 / mass + radius * radius / inertia);
+    Vector2 force = forward.product(effectiveMass * slip / dt).add(side.product(-mass * velocity.dot(side) / dt));
 
-    // This is the maximum force the wheel can output (since static > kinetic friction in strength)
-    double staticForce = SwerveModuleConstants.kStaticCOF * weight;
-
-    // If the static force could overcome the force, that means static is in play
-    // Otherwise, the wheel must slip and therefore kinetic is in play
-    // Why can't we use the slip value we already calculated? Fuck off
-    if (staticForce > force.getMagnitude()) {
-      // Static
-      return new Force(force);
-    } else {
-      // Kinetic
-      return new Force(force.getNormalized().multiply(SwerveModuleConstants.kKineticCOF * weight));
+    if (force.getMagnitude() > SwerveModuleConstants.kStaticCOF * normal) {
+      force.setMagnitude(SwerveModuleConstants.kKineticCOF * normal);
     }
-
-    // Manually written comments ftw
+    return force;
   }
 }
