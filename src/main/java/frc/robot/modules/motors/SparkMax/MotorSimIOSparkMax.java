@@ -1,9 +1,8 @@
 package frc.robot.modules.motors.SparkMax;
 
+import static org.wpilib.units.Units.Seconds;
 import static org.wpilib.units.Units.Volts;
 
-import com.revrobotics.PersistMode;
-import com.revrobotics.ResetMode;
 import com.revrobotics.sim.SparkMaxSim;
 import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.config.SparkMaxConfig;
@@ -26,27 +25,14 @@ public class MotorSimIOSparkMax implements MotorSimIO {
 
   public MotorSimIOSparkMax(
       CANPort port, int id, SparkMaxConfig config, DCMotor motor, double gearing, MomentOfInertia momentInertia) {
-
     realMotor = new MotorIOSparkMax(port, id, config);
     simMotor = new SparkMaxSim(realMotor.motor, motor);
     plant = MotorHelper.getMotorSim(motor, gearing, momentInertia);
-
-    updateClosedLoop(config, ClosedLoopSlot.kSlot0);
-    updateClosedLoop(config, ClosedLoopSlot.kSlot1);
-    realMotor.motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-  }
-
-  private void updateClosedLoop(SparkMaxConfig config, ClosedLoopSlot slot) {
-    config.closedLoop.pid(
-        Units.millisecondsToSeconds(realMotor.motor.configAccessor.closedLoop.getP(slot)),
-        Units.millisecondsToSeconds(realMotor.motor.configAccessor.closedLoop.getI(slot)),
-        Units.millisecondsToSeconds(realMotor.motor.configAccessor.closedLoop.getD(slot)));
-    config.closedLoop.feedForward.kV(
-        Units.millisecondsToSeconds(realMotor.motor.configAccessor.closedLoop.feedForward.getkV(slot)));
   }
 
   @Override
-  public void update(double dt) {
+  public void update() {
+    double dt = RobotConstants.kPhysicsPeriod.in(Seconds);
     double battery = RobotConstants.kNominalVoltage.in(Volts);
     double dutyVoltage = realMotor.get() * battery;
 

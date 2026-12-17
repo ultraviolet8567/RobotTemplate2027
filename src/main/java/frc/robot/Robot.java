@@ -4,6 +4,9 @@
 
 package frc.robot;
 
+import static org.wpilib.units.Units.Seconds;
+
+import frc.robot.Constants.RobotConstants;
 import frc.robot.simulation.Simulation;
 import org.littletonrobotics.junction.LoggedOpModeRobot;
 import org.littletonrobotics.junction.Logger;
@@ -25,7 +28,9 @@ public class Robot extends LoggedOpModeRobot {
 
   @Override
   public void robotPeriodic() {
-    if (RobotBase.isSimulation()) Simulation.update();
+    if (RobotBase.isSimulation()) {
+      Simulation.update(RobotConstants.kRobotPeriod.in(Seconds));
+    }
     Scheduler.getDefault().run();
   }
 }

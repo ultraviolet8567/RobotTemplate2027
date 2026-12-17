@@ -3,6 +3,7 @@ package frc.robot.simulation.bodies;
 import static org.wpilib.units.Units.KilogramSquareMeters;
 import static org.wpilib.units.Units.Kilograms;
 import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.MetersPerSecond;
 import static org.wpilib.units.Units.NewtonMeters;
 
 import frc.robot.Constants.DriveConstants;
@@ -28,12 +29,7 @@ public class RobotBody extends FieldBody {
   public RobotBody(String name, Swerve swerve, boolean isMain) {
     super("Robot" + name, isMain ? RenderMode.ROBOT_MAIN : RenderMode.ROBOT);
     this.swerve = swerve;
-    this.modules = new SwerveModule[4];
-
-    SwerveModule[] moduleWrappers = swerve.getModules();
-    for (int i = 0; i < 4; i++) {
-      this.modules[i] = moduleWrappers[i];
-    }
+    this.modules = swerve.getModules();
 
     addFixture(new Rectangle(DriveConstants.kSize.getX(), DriveConstants.kSize.getY()));
     setMass(
@@ -57,25 +53,35 @@ public class RobotBody extends FieldBody {
       // This model does however assume the COM is the direct center of the robot which uhhhh
       // ig???
 
-      Vector2 offset = SimulationHelper.translationToVector(kinematics[i]);
-      offset.rotate(transform.getRotation());
+      Vector2 offset = getWorldVector(SimulationHelper.translationToVector(kinematics[i]));
 
       Vector2 position = transform.getTranslation().add(offset);
       Vector2 velocity = getLinearVelocity(position);
 
-      // This WILL throw an error if the motor entered is not a Sim motor
-      Force wheelForce = SimulationHelper.calculateWheelForce(module, velocity, transform.getRotation());
+      double turnAngle = module.getRotation().getRadians();
+      Vector2 forward = new Vector2(transform.getRotationAngle() + turnAngle);
 
-      // Step 1: Apply the force to the simulated robot
+      double driveVelocity = module.getVelocity().in(MetersPerSecond);
+
+      // This WILL throw an error if the motor entered is not a Sim motor
+      Force wheelForce = SimulationHelper.calculateWheelForce(driveVelocity, forward, velocity, offset);
+
+      // if (i == 0) {
+      //   System.out.println(wheelForce.getForce().getMagnitude());
+      // }
+
       applyForce(wheelForce.getForce(), position);
 
-      // Step 2: Simulate the load of the force on the wheel
       double torque = wheelForce.getForce().getMagnitude() * SwerveModuleConstants.kWheelDiameter.in(Meters) / 2;
-      Vector2 forward = new Vector2(module.getRotation().getRadians() + transform.getRotationAngle());
       Vector2 forceDirection = wheelForce.getForce().getNormalized();
 
       MotorSimIO driveMotor = (MotorSimIO) module.io.getDriveMotor();
+      MotorSimIO turnMotor = (MotorSimIO) module.io.getTurnMotor();
+
       driveMotor.setLoad(NewtonMeters.of(torque * forward.dot(forceDirection)));
+
+      driveMotor.update();
+      turnMotor.update();
     }
   }
 }

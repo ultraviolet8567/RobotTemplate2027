@@ -39,6 +39,7 @@ import org.wpilib.units.measure.Voltage;
 public class Constants {
   public static class RobotConstants {
     public static final Time kRobotPeriod = Milliseconds.of(20);
+    public static final Time kPhysicsPeriod = Milliseconds.of(1);
     public static final Voltage kNominalVoltage = Volts.of(12);
 
     public static final Mass kRobotMass = Kilograms.of(50);
@@ -53,7 +54,6 @@ public class Constants {
   }
 
   public static class SimulationConstants {
-    public static final int kSubsteps = 20;
     public static final double kSlipEpsilon = 0.1;
   }
 
@@ -211,19 +211,19 @@ public class Constants {
     public static final MomentOfInertia kMK5NDriveMOI = KilogramSquareMeters.of(1);
     public static final MomentOfInertia kMK5NTurnMOI = KilogramSquareMeters.of(1);
 
-    public static final MomentOfInertia kMK4NDriveMOI = KilogramSquareMeters.of(0.01);
-    public static final MomentOfInertia kMK4NTurnMOI = KilogramSquareMeters.of(0.01);
+    public static final MomentOfInertia kMK4NDriveMOI = KilogramSquareMeters.of(0.0005);
+    public static final MomentOfInertia kMK4NTurnMOI = KilogramSquareMeters.of(0.004);
 
     public static final double[] kDriveGearRatios = kMK4NDriveGearRatios;
     public static final double kTurnGearRatio = kMK4NTurnGearRatio;
     public static final MomentOfInertia kDriveMOI = kMK4NDriveMOI;
     public static final MomentOfInertia kTurnMOI = kMK4NTurnMOI;
 
-    public static final double kBilletKineticCOF = 0.9;
-    public static final double kBilletStaticCOF = 1;
+    public static final double kBilletKineticCOF = 1.426;
+    public static final double kBilletStaticCOF = 1.426;
 
-    public static final double kSpikeKineticCOF = 0.9;
-    public static final double kSpikeStaticCOF = 1;
+    public static final double kSpikeKineticCOF = 1.426;
+    public static final double kSpikeStaticCOF = 1.426;
 
     public static final double kKineticCOF = kBilletKineticCOF;
     public static final double kStaticCOF = kBilletStaticCOF;
@@ -231,9 +231,16 @@ public class Constants {
     public static final DCMotor kTurnMotor = MotorConstants.kPresetNEO;
     public static final DCMotor kDriveMotor = MotorConstants.kPresetNEO;
 
+    // public static final SwerveModuleGains kSparkMaxGains =
+    //     new SwerveModuleGains(
+    //         new PIDConstants(0.3, 0.0001, 0.1),
+    //         new PIDConstants(0.0001, 0.0000005, 0.0001),
+    //         0.00215,
+    //         new PIDConstants(2, 0.00005, 1));
+
     public static final SwerveModuleGains kSparkMaxGains =
         new SwerveModuleGains(
-            new PIDConstants(0.3, 0.0001, 0.1),
+            new PIDConstants(0.3, 0.0001, 0),
             new PIDConstants(0.0001, 0.0000005, 0.0001),
             0.00215,
             new PIDConstants(2, 0.00005, 1));

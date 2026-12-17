@@ -4,8 +4,6 @@ import com.revrobotics.spark.ClosedLoopSlot;
 import org.wpilib.units.measure.Torque;
 
 public interface MotorIO {
-  public default void update(double dt) {}
-
   public default void set(double value) {}
 
   public default void stop() {}

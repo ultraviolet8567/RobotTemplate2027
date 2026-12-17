@@ -5,7 +5,6 @@ import static org.wpilib.units.Units.Seconds;
 
 import frc.robot.Constants.FieldConstants;
 import frc.robot.Constants.RobotConstants;
-import frc.robot.Constants.SimulationConstants;
 import frc.robot.simulation.bodies.StaticBody;
 import org.dyn4j.collision.AxisAlignedBounds;
 import org.dyn4j.geometry.Rectangle;
@@ -39,13 +38,15 @@ public class Simulation {
     world.setGravity(0, 0);
   }
 
-  public static void update() {
-    double dt = RobotConstants.kRobotPeriod.in(Seconds) / SimulationConstants.kSubsteps;
-    for (int step = 0; step < SimulationConstants.kSubsteps; step++) {
+  public static void update(double dt) {
+    double simulationPeriod = RobotConstants.kPhysicsPeriod.in(Seconds);
+    int steps = (int) Math.round(dt / simulationPeriod);
+
+    for (int step = 0; step < steps; step++) {
       for (FieldBody body : world.getBodies()) {
-        body.update(dt);
+        body.update(simulationPeriod);
       }
-      world.step(1, dt);
+      world.step(1, simulationPeriod);
     }
 
     for (FieldBody body : world.getBodies()) {

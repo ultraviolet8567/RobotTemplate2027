@@ -2,9 +2,7 @@ package frc.robot.mechanisms.drive.SwerveModule;
 
 import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.MetersPerSecond;
-import static org.wpilib.units.Units.Seconds;
 
-import frc.robot.Constants.RobotConstants;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.util.MathHelper;
 import org.littletonrobotics.junction.Logger;
@@ -36,8 +34,6 @@ public class SwerveModule implements Mechanism {
       resetEncoder();
     }
     setRotation(targetRotation);
-
-    io.update(RobotConstants.kRobotPeriod.in(Seconds));
 
     Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/TargetPosition", targetPosition);
     Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/CurrentPosition", io.getPosition());

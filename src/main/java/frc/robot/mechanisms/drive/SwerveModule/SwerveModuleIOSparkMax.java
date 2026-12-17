@@ -97,12 +97,6 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
   }
 
   @Override
-  public void update(double dt) {
-    driveMotor.update(dt);
-    turnMotor.update(dt);
-  }
-
-  @Override
   public MotorIO getDriveMotor() {
     return driveMotor;
   }

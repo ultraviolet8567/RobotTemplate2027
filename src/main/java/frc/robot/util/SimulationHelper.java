@@ -1,15 +1,14 @@
 package frc.robot.util;
 
+import static org.wpilib.units.Units.KilogramSquareMeters;
 import static org.wpilib.units.Units.Kilograms;
-import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.MetersPerSecondPerSecond;
 import static org.wpilib.units.Units.Seconds;
 
 import frc.robot.Constants.FieldConstants;
 import frc.robot.Constants.RobotConstants;
-import frc.robot.Constants.SimulationConstants;
 import frc.robot.Constants.SwerveModuleConstants;
-import frc.robot.mechanisms.drive.SwerveModule.SwerveModule;
 import org.dyn4j.dynamics.Force;
 import org.dyn4j.geometry.Rotation;
 import org.dyn4j.geometry.Transform;
@@ -50,44 +49,43 @@ public class SimulationHelper {
     return new Rotation(rotation.getRadians());
   }
 
-  public static Force calculateWheelForce(SwerveModule module, Vector2 velocity, Rotation heading) {
-    double turnAngle = module.targetRotation.getRadians() + heading.toRadians();
-    double dt = RobotConstants.kRobotPeriod.in(Seconds) / SimulationConstants.kSubsteps;
+  public static Force calculateWheelForce(double driveVelocity, Vector2 fore, Vector2 velocity, Vector2 offset) {
+    double dt = RobotConstants.kPhysicsPeriod.in(Seconds);
 
     // Unit vectors based on the angle of the wheel
     // Fore points in the same direction as the angle, and side is perpendicular to fore.
-    Vector2 fore = new Vector2(Math.cos(turnAngle), Math.sin(turnAngle));
     Vector2 side = new Vector2(fore.y, -fore.x);
 
     // Slip is the difference in velocity between two objects in contact
     // For the forward slip (direction wheel rolls), compare the velocity of the wheel with the velocity the module
     // For the side slip, you only need to consider the velocity of the module
-    double foreSlip = module.io.getVelocity().in(MetersPerSecond) - velocity.dot(fore);
+    double foreSlip = driveVelocity - velocity.dot(fore);
     double sideSlip = -velocity.dot(side);
-    Vector2 slip = fore.product(foreSlip).add(side.product(sideSlip));
 
-    // Weight/Force distributed on each of the 4 wheels
-    double gravity = FieldConstants.kGravity.in(MetersPerSecondPerSecond);
+    // Mass distributed on each of the 4 wheels
     double mass = RobotConstants.kRobotMass.in(Kilograms) / 4;
-    double weight = gravity * mass;
+
+    // As the wheel turns slip goes down, reducing the effective mass
+    double radius = SwerveModuleConstants.kWheelDiameter.in(Meters) / 2;
+    double driveMOI = SwerveModuleConstants.kDriveMOI.in(KilogramSquareMeters);
+    double robotMOI = RobotConstants.kRobotMOI.in(KilogramSquareMeters);
+
+    double cross = offset.cross(side);
+
+    double foreEffective = 1 / (1 / mass + radius * radius / driveMOI);
+    double sideEffective = 1 / (1 / mass + cross * cross / robotMOI);
 
     // This is the simulated felt based on the slip
-    Vector2 force = slip.product(mass / dt);
-
-    // This is the maximum force the wheel can output (since static > kinetic friction in strength)
-    double staticForce = SwerveModuleConstants.kStaticCOF * weight;
+    Vector2 slipForce = fore.product(foreEffective * foreSlip / dt).add(side.product(sideEffective * sideSlip / dt));
 
     // If the static force could overcome the force, that means static is in play
     // Otherwise, the wheel must slip and therefore kinetic is in play
     // Why can't we use the slip value we already calculated? Fuck off
-    if (staticForce > force.getMagnitude()) {
-      // Static
-      return new Force(force);
-    } else {
-      // Kinetic
-      return new Force(force.getNormalized().multiply(SwerveModuleConstants.kKineticCOF * weight));
+    double gravity = FieldConstants.kGravity.in(MetersPerSecondPerSecond);
+    double weight = gravity * mass;
+    if (slipForce.getMagnitude() > SwerveModuleConstants.kStaticCOF * weight) {
+      slipForce.setMagnitude(SwerveModuleConstants.kKineticCOF * weight);
     }
-
-    // Manually written comments ftw
+    return new Force(slipForce);
   }
 }
