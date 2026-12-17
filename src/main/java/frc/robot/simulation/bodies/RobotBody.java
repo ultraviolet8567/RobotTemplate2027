@@ -52,20 +52,16 @@ public class RobotBody extends FieldBody {
 
       // Swerve modules are NOT centered on the robot, meaning they provide force AND torque
       // This means the force needs to be applied at an offset from the center
+			// Also also this means if the robot rotates the module gains tangential linear velocity
+      // This model does however assume the COM is the direct center of the robot which uhhhh
+      // ig???
+
 
       Vector2 offset = SimulationHelper.translationToVector(kinematics[i]);
       offset.rotate(transform.getRotation());
 
       Vector2 position = transform.getTranslation().add(offset);
-      Vector2 velocity = getLinearVelocity();
-
-      // Also also this means if the robot rotates the module gains tangential linear velocity
-      // This model does however assume the COM is the direct center of the robot which uhhhh
-      // ig???
-
-      Vector2 tangent = offset.getNormalized().getLeftHandOrthogonalVector();
-      tangent.multiply(getAngularVelocity() * offset.getMagnitude());
-      velocity.add(tangent);
+      Vector2 velocity = getLinearVelocity(position);
 
       // This WILL throw an error if the motor entered is not a Sim motor
       Force wheelForce = SimulationHelper.calculateWheelForce(module, velocity, transform.getRotation());
