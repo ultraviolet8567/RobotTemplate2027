@@ -43,9 +43,16 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     driveConfig.inverted(preset.driveInverted);
     driveConfig.idleMode(IdleMode.kBrake);
     driveConfig.closedLoop.pid(
-        SwerveModuleConstants.kSparkMaxGains.drive().kP, SwerveModuleConstants.kSparkMaxGains.drive().kI, SwerveModuleConstants.kSparkMaxGains.drive().kD, ClosedLoopSlot.kSlot0);
+        SwerveModuleConstants.kSparkMaxGains.drive().kP,
+        SwerveModuleConstants.kSparkMaxGains.drive().kI,
+        SwerveModuleConstants.kSparkMaxGains.drive().kD,
+        ClosedLoopSlot.kSlot0);
     driveConfig.closedLoop.feedForward.kV(SwerveModuleConstants.kSparkMaxGains.driveV(), ClosedLoopSlot.kSlot0);
-    driveConfig.closedLoop.pid(SwerveModuleConstants.kSparkMaxGains.lock().kP, SwerveModuleConstants.kSparkMaxGains.lock().kI, SwerveModuleConstants.kSparkMaxGains.lock().kD, ClosedLoopSlot.kSlot1);
+    driveConfig.closedLoop.pid(
+        SwerveModuleConstants.kSparkMaxGains.lock().kP,
+        SwerveModuleConstants.kSparkMaxGains.lock().kI,
+        SwerveModuleConstants.kSparkMaxGains.lock().kD,
+        ClosedLoopSlot.kSlot1);
 
     turnConfig.voltageCompensation(RobotConstants.kNominalVoltage.in(Volts));
     turnConfig.smartCurrentLimit(40);
@@ -53,14 +60,31 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     turnConfig.idleMode(IdleMode.kBrake);
     turnConfig.closedLoop.positionWrappingEnabled(true);
     turnConfig.closedLoop.positionWrappingInputRange(0, preset.turnRatio);
-    turnConfig.closedLoop.pid(SwerveModuleConstants.kSparkMaxGains.turn().kP, SwerveModuleConstants.kSparkMaxGains.turn().kI, SwerveModuleConstants.kSparkMaxGains.turn().kD);
+    turnConfig.closedLoop.pid(
+        SwerveModuleConstants.kSparkMaxGains.turn().kP,
+        SwerveModuleConstants.kSparkMaxGains.turn().kI,
+        SwerveModuleConstants.kSparkMaxGains.turn().kD);
 
     if (RobotBase.isReal()) {
       driveMotor = new MotorIOSparkMax(CANPort.CAN_S2, preset.drivePort, driveConfig);
       turnMotor = new MotorIOSparkMax(CANPort.CAN_S2, preset.turnPort, turnConfig);
     } else {
-      driveMotor = new MotorSimIOSparkMax(CANPort.CAN_S2, preset.drivePort, driveConfig, MotorConstants.kPresetNEO, preset.driveRatio, SwerveModuleConstants.kDriveMOI);
-      turnMotor = new MotorSimIOSparkMax(CANPort.CAN_S2, preset.turnPort, turnConfig, MotorConstants.kPresetNEO, preset.turnRatio, SwerveModuleConstants.kTurnMOI);
+      driveMotor =
+          new MotorSimIOSparkMax(
+              CANPort.CAN_S2,
+              preset.drivePort,
+              driveConfig,
+              MotorConstants.kPresetNEO,
+              preset.driveRatio,
+              SwerveModuleConstants.kDriveMOI);
+      turnMotor =
+          new MotorSimIOSparkMax(
+              CANPort.CAN_S2,
+              preset.turnPort,
+              turnConfig,
+              MotorConstants.kPresetNEO,
+              preset.turnRatio,
+              SwerveModuleConstants.kTurnMOI);
     }
 
     resetEncoder();
@@ -95,7 +119,8 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
 
   @Override
   public void setVelocity(LinearVelocity velocity) {
-    AngularVelocity angular = RotationsPerSecond.of(velocity.in(MetersPerSecond) / preset.distancePerRotation.in(Meters));
+    AngularVelocity angular =
+        RotationsPerSecond.of(velocity.in(MetersPerSecond) / preset.distancePerRotation.in(Meters));
     driveMotor.setVelocity(angular.in(RotationsPerMinute) * preset.driveRatio, ClosedLoopSlot.kSlot0);
 
     Logger.recordOutput("Swerve/Modules/" + getName() + "/DriveOutput", driveMotor.get());
@@ -149,7 +174,7 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
 
   @Override
   public Rotation2d getAbsoluteRotation() {
-    return getRotation().div(preset.turnRatio);
+    return getRotation();
     // double angle = turnMotor.getAnalog().getVoltage().get() / 3.3;
     // Logger.recordOutput("Swerve/Modules/" + getName() + "/EncoderVoltage",
     // turnMotor.getAnalog().getVoltage().get());
@@ -162,7 +187,8 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
   @Override
   public LinearVelocity getVelocity() {
     AngularVelocity velocity = RotationsPerMinute.of(driveMotor.getVelocity());
-    return MetersPerSecond.of(velocity.in(RotationsPerSecond) * preset.distancePerRotation.in(Meters) / preset.driveRatio);
+    return MetersPerSecond.of(
+        velocity.in(RotationsPerSecond) * preset.distancePerRotation.in(Meters) / preset.driveRatio);
   }
 
   @Override

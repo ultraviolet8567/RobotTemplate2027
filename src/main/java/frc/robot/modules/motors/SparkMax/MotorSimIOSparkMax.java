@@ -2,6 +2,8 @@ package frc.robot.modules.motors.SparkMax;
 
 import static org.wpilib.units.Units.Volts;
 
+import com.revrobotics.PersistMode;
+import com.revrobotics.ResetMode;
 import com.revrobotics.sim.SparkMaxSim;
 import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.config.SparkMaxConfig;
@@ -22,10 +24,25 @@ public class MotorSimIOSparkMax implements MotorSimIO {
 
   private double load = 0;
 
-  public MotorSimIOSparkMax(CANPort port, int id, SparkMaxConfig config, DCMotor motor, double gearing, MomentOfInertia momentInertia) {
+  public MotorSimIOSparkMax(
+      CANPort port, int id, SparkMaxConfig config, DCMotor motor, double gearing, MomentOfInertia momentInertia) {
+
     realMotor = new MotorIOSparkMax(port, id, config);
     simMotor = new SparkMaxSim(realMotor.motor, motor);
     plant = MotorHelper.getMotorSim(motor, gearing, momentInertia);
+
+    updateClosedLoop(config, ClosedLoopSlot.kSlot0);
+    updateClosedLoop(config, ClosedLoopSlot.kSlot1);
+    realMotor.motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+  }
+
+  private void updateClosedLoop(SparkMaxConfig config, ClosedLoopSlot slot) {
+    config.closedLoop.pid(
+        Units.millisecondsToSeconds(realMotor.motor.configAccessor.closedLoop.getP(slot)),
+        Units.millisecondsToSeconds(realMotor.motor.configAccessor.closedLoop.getI(slot)),
+        Units.millisecondsToSeconds(realMotor.motor.configAccessor.closedLoop.getD(slot)));
+    config.closedLoop.feedForward.kV(
+        Units.millisecondsToSeconds(realMotor.motor.configAccessor.closedLoop.feedForward.getkV(slot)));
   }
 
   @Override
@@ -36,7 +53,8 @@ public class MotorSimIOSparkMax implements MotorSimIO {
     plant.setInputVoltage(dutyVoltage - load);
     plant.update(dt);
 
-    simMotor.iterate(Units.radiansPerSecondToRotationsPerMinute(plant.getAngularVelocity()*plant.getGearing()), battery, dt);
+    simMotor.iterate(
+        Units.radiansPerSecondToRotationsPerMinute(plant.getAngularVelocity() * plant.getGearing()), battery, dt);
   }
 
   @Override
@@ -67,7 +85,7 @@ public class MotorSimIOSparkMax implements MotorSimIO {
   @Override
   public void setEncoderPosition(double position) {
     plant.setAngle(Units.rotationsToRadians(position / plant.getGearing()));
-		simMotor.setPosition(position);
+    simMotor.setPosition(position);
     realMotor.setEncoderPosition(position);
   }
 

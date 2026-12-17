@@ -48,6 +48,7 @@ public class Constants {
   public static class FieldConstants {
     public static final Distance kFieldLength = Feet.of(54);
     public static final Distance kFieldWidth = Feet.of(26);
+    public static final Distance kWallWidth = Feet.of(0.5);
     public static final LinearAcceleration kGravity = MetersPerSecondPerSecond.of(9.81);
   }
 
@@ -75,13 +76,23 @@ public class Constants {
 
   public static class DriveConstants {
     public static final int kGear = 1;
-    public static final boolean fieldOriented = false;
+    public static final boolean fieldOriented = true;
 
     public static final LinearVelocity kDriveMaxSpeed = MetersPerSecond.of(5);
     public static final AngularVelocity kTurnMaxSpeed = RadiansPerSecond.of(5 * Math.PI);
 
-    public static final ChassisSpeeds kTeleOpSpeeds = new ChassisSpeeds(MetersPerSecond.of(5), MetersPerSecond.of(1.5), RadiansPerSecond.of(3 * Math.PI), RadiansPerSecond.of(1 * Math.PI));
-    public static final ChassisSpeeds kDemoSpeeds = new ChassisSpeeds(MetersPerSecond.of(2), MetersPerSecond.of(0.5), RadiansPerSecond.of(Math.PI / 2), RadiansPerSecond.of(Math.PI / 4));
+    public static final ChassisSpeeds kTeleOpSpeeds =
+        new ChassisSpeeds(
+            MetersPerSecond.of(5),
+            MetersPerSecond.of(1.5),
+            RadiansPerSecond.of(3 * Math.PI),
+            RadiansPerSecond.of(1 * Math.PI));
+    public static final ChassisSpeeds kDemoSpeeds =
+        new ChassisSpeeds(
+            MetersPerSecond.of(2),
+            MetersPerSecond.of(0.5),
+            RadiansPerSecond.of(Math.PI / 2),
+            RadiansPerSecond.of(Math.PI / 4));
 
     public static final Angle kAllowedTurnError = Radians.of(0.1);
 
@@ -89,9 +100,13 @@ public class Constants {
 
     public static final Distance kTrackWidth = Inches.of(21.75);
     public static final Distance kWheelBase = Inches.of(21.75);
-    public static final Translation2d kSize = new Translation2d(kWheelBase, kTrackWidth);
 
-    public static final String[] kModuleNames = new String[] {"SwerveModuleFL", "SwerveModuleFR", "SwerveModuleBL", "SwerveModuleBR"};
+    public static final Distance kBumperWidth = Inches.of(32);
+    public static final Distance kBumperLength = Inches.of(32);
+    public static final Translation2d kSize = new Translation2d(kBumperWidth, kBumperLength);
+
+    public static final String[] kModuleNames =
+        new String[] {"SwerveModuleFL", "SwerveModuleFR", "SwerveModuleBL", "SwerveModuleBR"};
 
     public static final SwerveDriveKinematics kDriveKinematics =
         new SwerveDriveKinematics(
@@ -151,7 +166,8 @@ public class Constants {
 
     public static final PIDConstants kDriveConstants = new PIDConstants(1.5, 0, 0);
     public static final PIDConstants kTurnConstants = new PIDConstants(0.5, 0, 0.02);
-    public static final PPHolonomicDriveController kHolonomicController = new PPHolonomicDriveController(kDriveConstants, kTurnConstants);
+    public static final PPHolonomicDriveController kHolonomicController =
+        new PPHolonomicDriveController(kDriveConstants, kTurnConstants);
 
     public static final SwerveModuleVelocity[] kLockStates =
         new SwerveModuleVelocity[] {
@@ -161,7 +177,9 @@ public class Constants {
           new SwerveModuleVelocity(0, new Rotation2d(Math.PI / 4))
         };
 
-    public static final RobotConfig kDriveConfig = new RobotConfig(RobotConstants.kRobotMass, RobotConstants.kRobotMOI, SwerveModuleConstants.kModuleConfig, kTrackWidth);
+    public static final RobotConfig kDriveConfig =
+        new RobotConfig(
+            RobotConstants.kRobotMass, RobotConstants.kRobotMOI, SwerveModuleConstants.kModuleConfig, kTrackWidth);
   }
 
   public static final class SwerveModuleConstants {
@@ -193,15 +211,15 @@ public class Constants {
     public static final MomentOfInertia kMK5NDriveMOI = KilogramSquareMeters.of(1);
     public static final MomentOfInertia kMK5NTurnMOI = KilogramSquareMeters.of(1);
 
-    public static final MomentOfInertia kMK4NDriveMOI = KilogramSquareMeters.of(0.0005);
-    public static final MomentOfInertia kMK4NTurnMOI = KilogramSquareMeters.of(0.0005);
+    public static final MomentOfInertia kMK4NDriveMOI = KilogramSquareMeters.of(0.01);
+    public static final MomentOfInertia kMK4NTurnMOI = KilogramSquareMeters.of(0.01);
 
     public static final double[] kDriveGearRatios = kMK4NDriveGearRatios;
     public static final double kTurnGearRatio = kMK4NTurnGearRatio;
     public static final MomentOfInertia kDriveMOI = kMK4NDriveMOI;
     public static final MomentOfInertia kTurnMOI = kMK4NTurnMOI;
 
-		public static final double kBilletKineticCOF = 0.9;
+    public static final double kBilletKineticCOF = 0.9;
     public static final double kBilletStaticCOF = 1;
 
     public static final double kSpikeKineticCOF = 0.9;
@@ -214,11 +232,17 @@ public class Constants {
     public static final DCMotor kDriveMotor = MotorConstants.kPresetNEO;
 
     public static final SwerveModuleGains kSparkMaxGains =
-        new SwerveModuleGains(new PIDConstants(0.3, 0.0001, 0.1), new PIDConstants(0.0001, 0.0000005, 0.0001), 0.00215, new PIDConstants(2, 0.00005, 1));
+        new SwerveModuleGains(
+            new PIDConstants(0.3, 0.0001, 0.1),
+            new PIDConstants(0.0001, 0.0000005, 0.0001),
+            0.00215,
+            new PIDConstants(2, 0.00005, 1));
 
-    public static final SwerveModuleGains kTalonFXGains = new SwerveModuleGains(new PIDConstants(1, 0, 1), new PIDConstants(0.05, 0, 1), 0.2, new PIDConstants(4, 0, 12));
+    public static final SwerveModuleGains kTalonFXGains =
+        new SwerveModuleGains(new PIDConstants(1, 0, 1), new PIDConstants(0.05, 0, 1), 0.2, new PIDConstants(4, 0, 12));
 
-    public static final ModuleConfig kModuleConfig = new ModuleConfig(kWheelDiameter.div(2), kMaxSpeed, 1, kDriveMotor, Amps.of(40), 1);
+    public static final ModuleConfig kModuleConfig =
+        new ModuleConfig(kWheelDiameter.div(2), kMaxSpeed, 1, kDriveMotor, Amps.of(40), 1);
   }
 
   public static class OdometryConstants {

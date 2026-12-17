@@ -11,7 +11,6 @@ import frc.robot.Constants.RobotConstants;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.mechanisms.drive.Swerve;
 import frc.robot.mechanisms.drive.SwerveModule.SwerveModule;
-import frc.robot.mechanisms.drive.SwerveModule.SwerveModuleIO;
 import frc.robot.modules.motors.MotorSimIO;
 import frc.robot.simulation.FieldBody;
 import frc.robot.util.SimulationHelper;
@@ -24,20 +23,22 @@ import org.wpilib.math.geometry.Translation2d;
 
 public class RobotBody extends FieldBody {
   private final Swerve swerve;
-  private final SwerveModuleIO[] modules;
+  private final SwerveModule[] modules;
 
   public RobotBody(String name, Swerve swerve, boolean isMain) {
     super("Robot" + name, isMain ? RenderMode.ROBOT_MAIN : RenderMode.ROBOT);
     this.swerve = swerve;
-    this.modules = new SwerveModuleIO[4];
+    this.modules = new SwerveModule[4];
 
     SwerveModule[] moduleWrappers = swerve.getModules();
     for (int i = 0; i < 4; i++) {
-      this.modules[i] = moduleWrappers[i].io;
+      this.modules[i] = moduleWrappers[i];
     }
 
     addFixture(new Rectangle(DriveConstants.kSize.getX(), DriveConstants.kSize.getY()));
-    setMass(new Mass(new Vector2(), RobotConstants.kRobotMass.in(Kilograms), RobotConstants.kRobotMOI.in(KilogramSquareMeters)));
+    setMass(
+        new Mass(
+            new Vector2(), RobotConstants.kRobotMass.in(Kilograms), RobotConstants.kRobotMOI.in(KilogramSquareMeters)));
     setAtRestDetectionEnabled(false);
   }
 
@@ -48,14 +49,13 @@ public class RobotBody extends FieldBody {
     Transform transform = getTransform();
 
     for (int i = 0; i < 4; i++) {
-      SwerveModuleIO module = modules[i];
+      SwerveModule module = modules[i];
 
       // Swerve modules are NOT centered on the robot, meaning they provide force AND torque
       // This means the force needs to be applied at an offset from the center
-			// Also also this means if the robot rotates the module gains tangential linear velocity
+      // Also also this means if the robot rotates the module gains tangential linear velocity
       // This model does however assume the COM is the direct center of the robot which uhhhh
       // ig???
-
 
       Vector2 offset = SimulationHelper.translationToVector(kinematics[i]);
       offset.rotate(transform.getRotation());
@@ -74,8 +74,8 @@ public class RobotBody extends FieldBody {
       Vector2 forward = new Vector2(module.getRotation().getRadians() + transform.getRotationAngle());
       Vector2 forceDirection = wheelForce.getForce().getNormalized();
 
-      MotorSimIO driveMotor = (MotorSimIO) module.getDriveMotor();
-      //driveMotor.setLoad(NewtonMeters.of(torque * forward.dot(forceDirection)));
+      MotorSimIO driveMotor = (MotorSimIO) module.io.getDriveMotor();
+      driveMotor.setLoad(NewtonMeters.of(torque * forward.dot(forceDirection)));
     }
   }
 }

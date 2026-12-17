@@ -19,7 +19,6 @@ import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
-import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.LinearVelocity;
 
@@ -55,8 +54,12 @@ public class ManualTeleOp implements CustomCommand {
 
     this.speedControl = speedControl;
 
-    this.driveController = new PIDController(DriveConstants.kDriveConstants.kP, DriveConstants.kDriveConstants.kI, DriveConstants.kDriveConstants.kD);
-    this.turnController = new PIDController(DriveConstants.kTurnConstants.kP, DriveConstants.kTurnConstants.kI, DriveConstants.kTurnConstants.kD);
+    this.driveController =
+        new PIDController(
+            DriveConstants.kDriveConstants.kP, DriveConstants.kDriveConstants.kI, DriveConstants.kDriveConstants.kD);
+    this.turnController =
+        new PIDController(
+            DriveConstants.kTurnConstants.kP, DriveConstants.kTurnConstants.kI, DriveConstants.kTurnConstants.kD);
 
     // this.leftRumble = new Trigger(setpointEnabled());
     // this.rightRumble = new Trigger(slowEnabled());
@@ -105,17 +108,25 @@ public class ManualTeleOp implements CustomCommand {
       }
     }
 
-    if (drive.getAngle().isPresent()) drive = new Translation2d(Math.clamp(Math.pow(drive.getNorm(), 3.0), -1, 1), drive.getAngle().get());
+    if (drive.getAngle().isPresent())
+      drive = new Translation2d(Math.clamp(Math.pow(drive.getNorm(), 3.0), -1, 1), drive.getAngle().get());
 
-    driveVelocity = MathHelper.clamp(driveVelocity, DriveConstants.kDriveMaxSpeed.unaryMinus(), DriveConstants.kDriveMaxSpeed);
-    turnVelocity = MathHelper.clamp(turnVelocity, DriveConstants.kTurnMaxSpeed.unaryMinus(), DriveConstants.kTurnMaxSpeed);
+    driveVelocity =
+        MathHelper.clamp(driveVelocity, DriveConstants.kDriveMaxSpeed.unaryMinus(), DriveConstants.kDriveMaxSpeed);
+    turnVelocity =
+        MathHelper.clamp(turnVelocity, DriveConstants.kTurnMaxSpeed.unaryMinus(), DriveConstants.kTurnMaxSpeed);
 
     if (lockControl.get()) {
       swerve.lockWheels();
       return;
     }
 
-    boolean hold = drive.getNorm() == 0 && turn.getNorm() == 0 && MathHelper.chassisVelocity(swerve.getChassisVelocities()).compareTo(SwerveModuleConstants.kMaxResistanceThreshold) < 0;
+    boolean hold =
+        drive.getNorm() == 0
+            && turn.getNorm() == 0
+            && MathHelper.chassisVelocity(swerve.getChassisVelocities())
+                    .compareTo(SwerveModuleConstants.kMaxResistanceThreshold)
+                < 0;
 
     Logger.recordOutput("Control/Hold?", hold);
     Logger.recordOutput("Control/DriveSpeed", driveVelocity);
@@ -126,8 +137,10 @@ public class ManualTeleOp implements CustomCommand {
     }
     swerve.updatePositions();
 
-    ChassisVelocities chassisVelocities = new ChassisVelocities(driveVelocity.times(drive.getX()), driveVelocity.times(drive.getY()), turnVelocity.times(turnVel));
-		
+    ChassisVelocities chassisVelocities =
+        new ChassisVelocities(
+            driveVelocity.times(drive.getX()), driveVelocity.times(drive.getY()), turnVelocity.times(turnVel));
+
     if (DriveConstants.fieldOriented) chassisVelocities = chassisVelocities.toRobotRelative(heading);
 
     if (chassisVelocities.equals(new ChassisVelocities())) {

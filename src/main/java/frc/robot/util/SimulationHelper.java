@@ -9,7 +9,7 @@ import frc.robot.Constants.FieldConstants;
 import frc.robot.Constants.RobotConstants;
 import frc.robot.Constants.SimulationConstants;
 import frc.robot.Constants.SwerveModuleConstants;
-import frc.robot.mechanisms.drive.SwerveModule.SwerveModuleIO;
+import frc.robot.mechanisms.drive.SwerveModule.SwerveModule;
 import org.dyn4j.dynamics.Force;
 import org.dyn4j.geometry.Rotation;
 import org.dyn4j.geometry.Transform;
@@ -20,7 +20,8 @@ import org.wpilib.math.geometry.Translation2d;
 
 public class SimulationHelper {
   public static Pose2d transformToPose(Transform transform) {
-    return new Pose2d(transform.getTranslationX(), transform.getTranslationY(), new Rotation2d(transform.getRotationAngle()));
+    return new Pose2d(
+        transform.getTranslationX(), transform.getTranslationY(), new Rotation2d(transform.getRotationAngle()));
   }
 
   public static Transform poseToTransform(Pose2d pose) {
@@ -49,8 +50,8 @@ public class SimulationHelper {
     return new Rotation(rotation.getRadians());
   }
 
-  public static Force calculateWheelForce(SwerveModuleIO module, Vector2 velocity, Rotation heading) {
-    double turnAngle = module.getRotation().getRadians() + heading.toRadians();
+  public static Force calculateWheelForce(SwerveModule module, Vector2 velocity, Rotation heading) {
+    double turnAngle = module.targetRotation.getRadians() + heading.toRadians();
     double dt = RobotConstants.kRobotPeriod.in(Seconds) / SimulationConstants.kSubsteps;
 
     // Unit vectors based on the angle of the wheel
@@ -61,7 +62,7 @@ public class SimulationHelper {
     // Slip is the difference in velocity between two objects in contact
     // For the forward slip (direction wheel rolls), compare the velocity of the wheel with the velocity the module
     // For the side slip, you only need to consider the velocity of the module
-    double foreSlip = module.getVelocity().in(MetersPerSecond) - velocity.dot(fore);
+    double foreSlip = module.io.getVelocity().in(MetersPerSecond) - velocity.dot(fore);
     double sideSlip = -velocity.dot(side);
     Vector2 slip = fore.product(foreSlip).add(side.product(sideSlip));
 

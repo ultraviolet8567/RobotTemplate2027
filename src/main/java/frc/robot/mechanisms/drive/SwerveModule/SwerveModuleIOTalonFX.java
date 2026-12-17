@@ -49,10 +49,21 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
     driveConfig = new TalonFXConfiguration();
     turnConfig = new TalonFXConfiguration();
 
-    driveConfig.withCurrentLimits(new CurrentLimitsConfigs().withStatorCurrentLimit(120).withStatorCurrentLimitEnable(true).withSupplyCurrentLimit(40).withSupplyCurrentLimitEnable(true));
-    driveConfig.withVoltage(new VoltageConfigs().withPeakForwardVoltage(RobotConstants.kNominalVoltage).withPeakReverseVoltage(RobotConstants.kNominalVoltage));
+    driveConfig.withCurrentLimits(
+        new CurrentLimitsConfigs()
+            .withStatorCurrentLimit(120)
+            .withStatorCurrentLimitEnable(true)
+            .withSupplyCurrentLimit(40)
+            .withSupplyCurrentLimitEnable(true));
+    driveConfig.withVoltage(
+        new VoltageConfigs()
+            .withPeakForwardVoltage(RobotConstants.kNominalVoltage)
+            .withPeakReverseVoltage(RobotConstants.kNominalVoltage));
     driveConfig.withMotorOutput(
-        new MotorOutputConfigs().withInverted(preset.driveInverted ? InvertedValue.CounterClockwise_Positive : InvertedValue.Clockwise_Positive).withNeutralMode(NeutralModeValue.Brake));
+        new MotorOutputConfigs()
+            .withInverted(
+                preset.driveInverted ? InvertedValue.CounterClockwise_Positive : InvertedValue.Clockwise_Positive)
+            .withNeutralMode(NeutralModeValue.Brake));
     driveConfig.withFeedback(new FeedbackConfigs().withSensorToMechanismRatio(preset.driveRatio));
     driveConfig.withSlot0(
         new Slot0Configs()
@@ -61,16 +72,33 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
             .withKD(SwerveModuleConstants.kTalonFXGains.drive().kD)
             .withKV(SwerveModuleConstants.kTalonFXGains.driveV()));
     driveConfig.withSlot1(
-        new Slot1Configs().withKP(SwerveModuleConstants.kTalonFXGains.lock().kP).withKI(SwerveModuleConstants.kTalonFXGains.lock().kI).withKD(SwerveModuleConstants.kTalonFXGains.lock().kD));
+        new Slot1Configs()
+            .withKP(SwerveModuleConstants.kTalonFXGains.lock().kP)
+            .withKI(SwerveModuleConstants.kTalonFXGains.lock().kI)
+            .withKD(SwerveModuleConstants.kTalonFXGains.lock().kD));
 
-    turnConfig.withCurrentLimits(new CurrentLimitsConfigs().withStatorCurrentLimit(120).withStatorCurrentLimitEnable(true).withSupplyCurrentLimit(40).withSupplyCurrentLimitEnable(true));
-    turnConfig.withVoltage(new VoltageConfigs().withPeakForwardVoltage(RobotConstants.kNominalVoltage).withPeakReverseVoltage(RobotConstants.kNominalVoltage));
+    turnConfig.withCurrentLimits(
+        new CurrentLimitsConfigs()
+            .withStatorCurrentLimit(120)
+            .withStatorCurrentLimitEnable(true)
+            .withSupplyCurrentLimit(40)
+            .withSupplyCurrentLimitEnable(true));
+    turnConfig.withVoltage(
+        new VoltageConfigs()
+            .withPeakForwardVoltage(RobotConstants.kNominalVoltage)
+            .withPeakReverseVoltage(RobotConstants.kNominalVoltage));
     turnConfig.withMotorOutput(
-        new MotorOutputConfigs().withInverted(preset.turnInverted ? InvertedValue.CounterClockwise_Positive : InvertedValue.Clockwise_Positive).withNeutralMode(NeutralModeValue.Brake));
+        new MotorOutputConfigs()
+            .withInverted(
+                preset.turnInverted ? InvertedValue.CounterClockwise_Positive : InvertedValue.Clockwise_Positive)
+            .withNeutralMode(NeutralModeValue.Brake));
     turnConfig.withFeedback(new FeedbackConfigs().withSensorToMechanismRatio(preset.turnRatio));
     turnConfig.withClosedLoopGeneral(new ClosedLoopGeneralConfigs().withContinuousWrap(true));
     turnConfig.withSlot0(
-        new Slot0Configs().withKP(SwerveModuleConstants.kTalonFXGains.turn().kP).withKI(SwerveModuleConstants.kTalonFXGains.turn().kI).withKD(SwerveModuleConstants.kTalonFXGains.turn().kD));
+        new Slot0Configs()
+            .withKP(SwerveModuleConstants.kTalonFXGains.turn().kP)
+            .withKI(SwerveModuleConstants.kTalonFXGains.turn().kI)
+            .withKD(SwerveModuleConstants.kTalonFXGains.turn().kD));
 
     absoluteEncoder = new CANcoder(preset.encoderPort, canBus);
 
@@ -92,7 +120,8 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
 
   @Override
   public void setVelocity(LinearVelocity velocity) {
-    AngularVelocity angular = RotationsPerSecond.of(velocity.in(MetersPerSecond) / preset.distancePerRotation.in(Meters));
+    AngularVelocity angular =
+        RotationsPerSecond.of(velocity.in(MetersPerSecond) / preset.distancePerRotation.in(Meters));
     driveMotor.setControl(new VelocityVoltage(angular).withSlot(0));
   }
 

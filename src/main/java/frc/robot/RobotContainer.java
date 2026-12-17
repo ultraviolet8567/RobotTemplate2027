@@ -19,8 +19,10 @@ public class RobotContainer {
   public final Swerve swerve;
   public final Odometry odometry;
 
-  public static final CommandXboxController driver = new CommandXboxController(Constants.OIConstants.kDriverControllerPort);
-  public static final CommandXboxController operator = new CommandXboxController(Constants.OIConstants.kOperatorControllerPort);
+  public static final CommandXboxController driver =
+      new CommandXboxController(Constants.OIConstants.kDriverControllerPort);
+  public static final CommandXboxController operator =
+      new CommandXboxController(Constants.OIConstants.kOperatorControllerPort);
 
   private ChassisSpeeds driveSpeeds = DriveConstants.kTeleOpSpeeds;
 

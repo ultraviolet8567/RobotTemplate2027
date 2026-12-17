@@ -21,7 +21,9 @@ public class Odometry implements Mechanism {
 
     this.swerve = swerve;
     this.gyro = gyro;
-    poseEstimator = new SwerveDrivePoseEstimator(DriveConstants.kDriveKinematics, gyro.getHeading(), swerve.getPositions(), new Pose2d());
+    poseEstimator =
+        new SwerveDrivePoseEstimator(
+            DriveConstants.kDriveKinematics, gyro.getHeading(), swerve.getPositions(), new Pose2d());
 
     Scheduler.getDefault().addPeriodic(this::periodic);
   }

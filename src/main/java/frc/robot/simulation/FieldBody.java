@@ -3,7 +3,10 @@ package frc.robot.simulation;
 import frc.robot.Constants.RenderMode;
 import frc.robot.util.SimulationHelper;
 import org.dyn4j.dynamics.Body;
+import org.dyn4j.geometry.Rotation;
 import org.dyn4j.geometry.Transform;
+import org.dyn4j.geometry.Vector2;
+import org.dyn4j.world.World;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.smartdashboard.Field2d;
@@ -49,7 +52,8 @@ public class FieldBody extends Body {
 
   public Pose2d getPose() {
     Transform transform = getTransform();
-    return new Pose2d(transform.getTranslationX(), transform.getTranslationY(), new Rotation2d(transform.getRotationAngle()));
+    return new Pose2d(
+        transform.getTranslationX(), transform.getTranslationY(), new Rotation2d(transform.getRotationAngle()));
   }
 
   public void render(Field2d field) {
@@ -82,6 +86,22 @@ public class FieldBody extends Body {
 
   private void renderRobot(FieldObject2d object) {
     object.setPose(SimulationHelper.transformToPose(getTransform()));
+  }
+
+  public void addTo(World<FieldBody> world) {
+    world.addBody(this);
+  }
+
+  public void addTo(World<FieldBody> world, Transform transform) {
+    setTransform(transform);
+    world.addBody(this);
+  }
+
+  public void addTo(World<FieldBody> world, Vector2 position, Rotation rotation) {
+    Transform transform = new Transform();
+    transform.setTranslation(position);
+    transform.setRotation(rotation);
+    addTo(world, transform);
   }
 
   public FieldBody copy() {

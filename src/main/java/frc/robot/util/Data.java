@@ -6,7 +6,11 @@ import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.LinearVelocity;
 
 public class Data {
-  public static record ChassisSpeeds(LinearVelocity driveSpeed, LinearVelocity driveSpeedSlow, AngularVelocity turnSpeed, AngularVelocity turnSpeedSlow) {}
+  public static record ChassisSpeeds(
+      LinearVelocity driveSpeed,
+      LinearVelocity driveSpeedSlow,
+      AngularVelocity turnSpeed,
+      AngularVelocity turnSpeedSlow) {}
 
   public static record SwerveModuleGains(PIDConstants turn, PIDConstants drive, double driveV, PIDConstants lock) {}
 
@@ -18,7 +22,16 @@ public class Data {
     public final boolean driveInverted, turnInverted;
 
     public SwerveModulePreset(
-        String name, int drivePort, int turnPort, double driveRatio, double turnRatio, Distance wheelDiameter, boolean driveInverted, boolean turnInverted, int encoderPort, double encoderOffset) {
+        String name,
+        int drivePort,
+        int turnPort,
+        double driveRatio,
+        double turnRatio,
+        Distance wheelDiameter,
+        boolean driveInverted,
+        boolean turnInverted,
+        int encoderPort,
+        double encoderOffset) {
 
       this.name = name;
 

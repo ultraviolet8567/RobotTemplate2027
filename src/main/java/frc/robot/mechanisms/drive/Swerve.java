@@ -42,15 +42,17 @@ public class Swerve implements Mechanism {
       Supplier<Boolean> slowMode,
       Supplier<ChassisSpeeds> driveSpeeds) {
 
-    manualTeleOp = new ManualTeleOp(controller, this, odometry, driveStick, turnStick, lockWheels, setpointTurning, slowMode, driveSpeeds);
+    manualTeleOp =
+        new ManualTeleOp(
+            controller, this, odometry, driveStick, turnStick, lockWheels, setpointTurning, slowMode, driveSpeeds);
 
     setDefaultCommand(manualTeleOp.getCommand(this, "SwerveDrive"));
     Scheduler.getDefault().addPeriodic(this::periodic);
   }
 
   public void periodic() {
-		Logger.recordOutput(getName()+"/SwerveVelocities", getVelocities());
-	}
+    Logger.recordOutput(getName() + "/SwerveVelocities", getVelocities());
+  }
 
   public void setVelocities(SwerveModuleVelocity[] moduleStates) {
     moduleStates = SwerveDriveKinematics.desaturateWheelVelocities(moduleStates, SwerveModuleConstants.kMaxSpeed);
@@ -114,11 +116,21 @@ public class Swerve implements Mechanism {
   }
 
   public SwerveModulePosition[] getPositions() {
-    return new SwerveModulePosition[] {moduleFL.getModulePosition(), moduleFR.getModulePosition(), moduleBL.getModulePosition(), moduleBR.getModulePosition()};
+    return new SwerveModulePosition[] {
+      moduleFL.getModulePosition(),
+      moduleFR.getModulePosition(),
+      moduleBL.getModulePosition(),
+      moduleBR.getModulePosition()
+    };
   }
 
   public SwerveModuleVelocity[] getVelocities() {
-    return new SwerveModuleVelocity[] {moduleFL.getModuleVelocity(), moduleFR.getModuleVelocity(), moduleBL.getModuleVelocity(), moduleBR.getModuleVelocity()};
+    return new SwerveModuleVelocity[] {
+      moduleFL.getModuleVelocity(),
+      moduleFR.getModuleVelocity(),
+      moduleBL.getModuleVelocity(),
+      moduleBR.getModuleVelocity()
+    };
   }
 
   public ChassisVelocities getChassisVelocities() {

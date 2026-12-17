@@ -19,8 +19,8 @@ import org.wpilib.units.measure.LinearVelocity;
 public class SwerveModule implements Mechanism {
   public final SwerveModuleIO io;
 
-  private Rotation2d targetRotation = new Rotation2d();
-  private Distance targetPosition = Meters.zero();
+  public Rotation2d targetRotation = new Rotation2d();
+  public Distance targetPosition = Meters.zero();
 
   public SwerveModule(SwerveModuleIO io) {
     System.out.println("[Init] Creating " + io.getName());
