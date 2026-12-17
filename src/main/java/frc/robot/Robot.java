@@ -4,11 +4,13 @@
 
 package frc.robot;
 
+import frc.robot.simulation.Simulation;
 import org.littletonrobotics.junction.LoggedOpModeRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.wpilib.command3.Scheduler;
+import org.wpilib.framework.RobotBase;
 
 public class Robot extends LoggedOpModeRobot {
   public final RobotContainer container;
@@ -23,6 +25,7 @@ public class Robot extends LoggedOpModeRobot {
 
   @Override
   public void robotPeriodic() {
+    if (RobotBase.isSimulation()) Simulation.update();
     Scheduler.getDefault().run();
   }
 }

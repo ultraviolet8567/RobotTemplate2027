@@ -5,6 +5,7 @@ import static org.wpilib.units.Units.MetersPerSecond;
 import static org.wpilib.units.Units.Rotations;
 import static org.wpilib.units.Units.RotationsPerSecond;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.ClosedLoopGeneralConfigs;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.FeedbackConfigs;
@@ -19,10 +20,10 @@ import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import frc.robot.Constants.CANConstants;
 import frc.robot.Constants.RobotConstants;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.util.Data.SwerveModulePreset;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.util.Units;
@@ -40,8 +41,10 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
   public SwerveModuleIOTalonFX(SwerveModulePreset preset) {
     this.preset = preset;
 
-    driveMotor = new TalonFX(preset.drivePort, CANConstants.kCANBus);
-    turnMotor = new TalonFX(preset.turnPort, CANConstants.kCANBus);
+    CANBus canBus = new CANBus(CANPort.CAN_S2);
+
+    driveMotor = new TalonFX(preset.drivePort, canBus);
+    turnMotor = new TalonFX(preset.turnPort, canBus);
 
     driveConfig = new TalonFXConfiguration();
     turnConfig = new TalonFXConfiguration();
@@ -69,7 +72,7 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
     turnConfig.withSlot0(
         new Slot0Configs().withKP(SwerveModuleConstants.kTalonFXGains.turn().kP).withKI(SwerveModuleConstants.kTalonFXGains.turn().kI).withKD(SwerveModuleConstants.kTalonFXGains.turn().kD));
 
-    absoluteEncoder = new CANcoder(preset.encoderPort, CANConstants.kCANBus);
+    absoluteEncoder = new CANcoder(preset.encoderPort, canBus);
 
     driveMotor.getConfigurator().apply(driveConfig);
     turnMotor.getConfigurator().apply(turnConfig);

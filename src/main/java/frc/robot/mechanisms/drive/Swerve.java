@@ -3,7 +3,6 @@ package frc.robot.mechanisms.drive;
 import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.commands.ManualTeleOp;
-import frc.robot.mechanisms.drive.Odometry.Odometry;
 import frc.robot.mechanisms.drive.SwerveModule.SwerveModule;
 import frc.robot.mechanisms.drive.SwerveModule.SwerveModuleIO;
 import frc.robot.util.Data.ChassisSpeeds;

@@ -9,10 +9,8 @@ import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
-
-import frc.robot.modules.motors.MotorIO;
-
 import com.revrobotics.spark.config.SparkMaxConfig;
+import frc.robot.modules.motors.MotorIO;
 import org.wpilib.hardware.bus.CANPort;
 
 public class MotorIOSparkMax implements MotorIO {

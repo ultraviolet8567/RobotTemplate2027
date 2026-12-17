@@ -13,7 +13,6 @@ import static org.wpilib.units.Units.Radians;
 import static org.wpilib.units.Units.RadiansPerSecond;
 import static org.wpilib.units.Units.Volts;
 
-import com.ctre.phoenix6.CANBus;
 import com.pathplanner.lib.config.ModuleConfig;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
@@ -21,7 +20,6 @@ import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import frc.robot.util.Data.ChassisSpeeds;
 import frc.robot.util.Data.SwerveModuleGains;
 import frc.robot.util.Data.SwerveModulePreset;
-import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
@@ -226,9 +224,6 @@ public class Constants {
   }
 
   public static class CANConstants {
-    public static final CANPort kCANPort = CANPort.CAN_S1;
-    public static final CANBus kCANBus = new CANBus(kCANPort);
-
     public static final int kDriveMotorPortFL = 10;
     public static final int kTurnMotorPortFL = 20;
 

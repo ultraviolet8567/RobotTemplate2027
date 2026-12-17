@@ -12,7 +12,6 @@ import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.mechanisms.drive.Swerve;
 import frc.robot.mechanisms.drive.SwerveModule.SwerveModule;
 import frc.robot.mechanisms.drive.SwerveModule.SwerveModuleIO;
-import frc.robot.modules.gyros.GyroIOSim;
 import frc.robot.modules.motors.MotorSimIO;
 import frc.robot.simulation.FieldBody;
 import frc.robot.util.SimulationHelper;
@@ -25,13 +24,11 @@ import org.wpilib.math.geometry.Translation2d;
 
 public class RobotBody extends FieldBody {
   private final Swerve swerve;
-  private final GyroIOSim gyro;
   private final SwerveModuleIO[] modules;
 
-  public RobotBody(String name, Swerve swerve, GyroIOSim gyro, boolean isMain) {
+  public RobotBody(String name, Swerve swerve, boolean isMain) {
     super("Robot" + name, isMain ? RenderMode.ROBOT_MAIN : RenderMode.ROBOT);
     this.swerve = swerve;
-    this.gyro = gyro;
     this.modules = new SwerveModuleIO[4];
 
     SwerveModule[] moduleWrappers = swerve.getModules();
@@ -42,7 +39,6 @@ public class RobotBody extends FieldBody {
     addFixture(new Rectangle(DriveConstants.kSize.getX(), DriveConstants.kSize.getY()));
     setMass(new Mass(new Vector2(), RobotConstants.kRobotMass.in(Kilograms), RobotConstants.kRobotMOI.in(KilogramSquareMeters)));
     setAtRestDetectionEnabled(false);
-    setLinearDamping(0.08);
   }
 
   @Override

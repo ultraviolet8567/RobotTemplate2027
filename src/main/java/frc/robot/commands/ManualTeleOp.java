@@ -5,7 +5,7 @@ import static org.wpilib.units.Units.Radians;
 import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.OIConstants;
 import frc.robot.Constants.SwerveModuleConstants;
-import frc.robot.mechanisms.drive.Odometry.Odometry;
+import frc.robot.mechanisms.drive.Odometry;
 import frc.robot.mechanisms.drive.Swerve;
 import frc.robot.util.Data.ChassisSpeeds;
 import frc.robot.util.MathHelper;

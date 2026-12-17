@@ -12,18 +12,15 @@ import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.telemetry.Telemetry;
 
 public class Simulation {
-  private final World<FieldBody> world;
-  private final Field2d field;
+  public static final World<FieldBody> world = new World<>();
+  public static final Field2d field = new Field2d();
 
-  public Simulation() {
-    world = new World<>();
-    field = new Field2d();
-
+  public static void init() {
     world.setBounds(new AxisAlignedBounds(FieldConstants.kFieldLength.in(Meters), FieldConstants.kFieldWidth.in(Meters)));
     world.setGravity(0, 0);
   }
 
-  public void update() {
+  public static void update() {
     double dt = RobotConstants.kRobotPeriod.in(Seconds) / SimulationConstants.kSubsteps;
     for (int step = 0; step < SimulationConstants.kSubsteps; step++) {
       for (FieldBody body : world.getBodies()) {

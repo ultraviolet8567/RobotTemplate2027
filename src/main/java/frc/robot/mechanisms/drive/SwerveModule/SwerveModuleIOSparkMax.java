@@ -10,7 +10,6 @@ import static org.wpilib.units.Units.Volts;
 import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
-import frc.robot.Constants.CANConstants;
 import frc.robot.Constants.MotorConstants;
 import frc.robot.Constants.RobotConstants;
 import frc.robot.Constants.SwerveModuleConstants;
@@ -20,6 +19,7 @@ import frc.robot.modules.motors.SparkMax.MotorSimIOSparkMax;
 import frc.robot.util.Data.SwerveModulePreset;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.framework.RobotBase;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
@@ -56,11 +56,11 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     turnConfig.closedLoop.pid(SwerveModuleConstants.kSparkMaxGains.turn().kP, SwerveModuleConstants.kSparkMaxGains.turn().kI, SwerveModuleConstants.kSparkMaxGains.turn().kD);
 
     if (RobotBase.isReal()) {
-      driveMotor = new MotorIOSparkMax(CANConstants.kCANPort, preset.drivePort, driveConfig);
-      turnMotor = new MotorIOSparkMax(CANConstants.kCANPort, preset.turnPort, turnConfig);
+      driveMotor = new MotorIOSparkMax(CANPort.CAN_S2, preset.drivePort, driveConfig);
+      turnMotor = new MotorIOSparkMax(CANPort.CAN_S2, preset.turnPort, turnConfig);
     } else {
-      driveMotor = new MotorSimIOSparkMax(CANConstants.kCANPort, preset.drivePort, driveConfig, MotorConstants.kPresetNEO, preset.driveRatio, SwerveModuleConstants.kDriveMOI);
-      turnMotor = new MotorSimIOSparkMax(CANConstants.kCANPort, preset.turnPort, turnConfig, MotorConstants.kPresetNEO, preset.turnRatio, SwerveModuleConstants.kTurnMOI);
+      driveMotor = new MotorSimIOSparkMax(CANPort.CAN_S2, preset.drivePort, driveConfig, MotorConstants.kPresetNEO, preset.driveRatio, SwerveModuleConstants.kDriveMOI);
+      turnMotor = new MotorSimIOSparkMax(CANPort.CAN_S2, preset.turnPort, turnConfig, MotorConstants.kPresetNEO, preset.turnRatio, SwerveModuleConstants.kTurnMOI);
     }
 
     resetEncoder();
