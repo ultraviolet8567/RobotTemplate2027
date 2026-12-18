@@ -219,8 +219,8 @@ public class Constants {
     public static final MomentOfInertia kDriveMOI = kMK4NDriveMOI;
     public static final MomentOfInertia kTurnMOI = kMK4NTurnMOI;
 
-    public static final double kBilletKineticCOF = 1.426;
-    public static final double kBilletStaticCOF = 1.426;
+    public static final double kBilletKineticCOF = 0.8;
+    public static final double kBilletStaticCOF = 0.9;
 
     public static final double kSpikeKineticCOF = 1.426;
     public static final double kSpikeStaticCOF = 1.426;
@@ -243,7 +243,7 @@ public class Constants {
             new PIDConstants(0.3, 0.0001, 0),
             new PIDConstants(0.0001, 0.0000005, 0.0001),
             0.00215,
-            new PIDConstants(2, 0.00005, 1));
+            new PIDConstants(2, 0.00005, 0));
 
     public static final SwerveModuleGains kTalonFXGains =
         new SwerveModuleGains(new PIDConstants(1, 0, 1), new PIDConstants(0.05, 0, 1), 0.2, new PIDConstants(4, 0, 12));

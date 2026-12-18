@@ -4,7 +4,6 @@ import static org.wpilib.units.Units.Radians;
 
 import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.OIConstants;
-import frc.robot.Constants.SwerveModuleConstants;
 import frc.robot.mechanisms.drive.Odometry;
 import frc.robot.mechanisms.drive.Swerve;
 import frc.robot.util.Data.ChassisSpeeds;
@@ -121,12 +120,10 @@ public class ManualTeleOp implements CustomCommand {
       return;
     }
 
-    boolean hold =
-        drive.getNorm() == 0
-            && turn.getNorm() == 0
-            && MathHelper.chassisVelocity(swerve.getChassisVelocities())
-                    .compareTo(SwerveModuleConstants.kMaxResistanceThreshold)
-                < 0;
+    boolean hold = drive.getNorm() == 0 && turn.getNorm() == 0;
+    // && MathHelper.chassisVelocity(swerve.getChassisVelocities())
+    //        .compareTo(SwerveModuleConstants.kMaxResistanceThreshold)
+    //    < 0;
 
     Logger.recordOutput("Control/Hold?", hold);
     Logger.recordOutput("Control/DriveSpeed", driveVelocity);

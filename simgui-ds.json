@@ -4,13 +4,19 @@
   "keyboardJoysticks": [{
     "axisConfig": [{
       "decKey": 546,
-      "incKey": 549
+      "decayRate": 0.2,
+      "incKey": 549,
+      "keyRate": 0.2
     }, {
       "decKey": 568,
-      "incKey": 564
+      "decayRate": 0.2,
+      "incKey": 564,
+      "keyRate": 0.2
     }, {
       "decKey": 550,
-      "incKey": 563
+      "decayRate": 0.2,
+      "incKey": 563,
+      "keyRate": 0.2
     }],
     "axisCount": 3,
     "buttonCount": 4,

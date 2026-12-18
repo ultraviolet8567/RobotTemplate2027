@@ -52,6 +52,7 @@ public class Swerve implements Mechanism {
 
   public void periodic() {
     Logger.recordOutput(getName() + "/SwerveVelocities", getVelocities());
+    Logger.recordOutput(getName() + "/SwervePositions", getPositions());
   }
 
   public void setVelocities(SwerveModuleVelocity[] moduleStates) {
