@@ -1,6 +1,7 @@
 package frc.robot.mechanisms.drive.SwerveModule;
 
 import frc.robot.modules.motors.MotorIO;
+import frc.robot.util.Data.SwerveModulePreset;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.LinearVelocity;
@@ -54,6 +55,10 @@ public interface SwerveModuleIO {
   }
 
   public default Distance getPosition() {
+    return null;
+  }
+
+  public default SwerveModulePreset getPreset() {
     return null;
   }
 }

@@ -190,4 +190,9 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
     Angle position = Rotations.of(driveMotor.getPosition());
     return Meters.of(position.in(Rotations) * preset.distancePerRotation.in(Meters) / preset.driveRatio);
   }
+
+  @Override
+  public SwerveModulePreset getPreset() {
+    return preset;
+  }
 }

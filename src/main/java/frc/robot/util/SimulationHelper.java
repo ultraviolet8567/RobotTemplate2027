@@ -49,17 +49,17 @@ public class SimulationHelper {
     return new Rotation(rotation.getRadians());
   }
 
-  public static Force calculateWheelForce(double driveVelocity, Vector2 fore, Vector2 velocity, Vector2 offset) {
+  public static Force calculateWheelForce(double driveVelocity, Vector2 forward, Vector2 velocity, Vector2 offset) {
     double dt = RobotConstants.kPhysicsPeriod.in(Seconds);
 
     // Unit vectors based on the angle of the wheel
     // Fore points in the same direction as the angle, and side is perpendicular to fore.
-    Vector2 side = new Vector2(fore.y, -fore.x);
+    Vector2 side = new Vector2(forward.y, -forward.x);
 
     // Slip is the difference in velocity between two objects in contact
     // For the forward slip (direction wheel rolls), compare the velocity of the wheel with the velocity the module
     // For the side slip, you only need to consider the velocity of the module
-    double foreSlip = driveVelocity - velocity.dot(fore);
+    double foreSlip = driveVelocity - velocity.dot(forward);
     double sideSlip = -velocity.dot(side);
 
     // Mass distributed on each of the 4 wheels
@@ -68,15 +68,16 @@ public class SimulationHelper {
     // As the wheel turns slip goes down, reducing the effective mass
     double radius = SwerveModuleConstants.kWheelDiameter.in(Meters) / 2;
     double driveMOI = SwerveModuleConstants.kDriveMOI.in(KilogramSquareMeters);
-    double robotMOI = RobotConstants.kRobotMOI.in(KilogramSquareMeters);
+    double robotMOI = RobotConstants.kRobotMOI.in(KilogramSquareMeters) / 4;
 
-    double cross = offset.cross(side);
+    double foreCross = offset.cross(forward);
+    double sideCross = offset.cross(side);
 
-    double foreEffective = 1 / (1 / mass + radius * radius / driveMOI);
-    double sideEffective = 1 / (1 / mass + cross * cross / robotMOI);
+    double foreEffective = 1 / (1 / mass + foreCross * foreCross / robotMOI + radius * radius / driveMOI);
+    double sideEffective = 1 / (1 / mass + sideCross * sideCross / robotMOI);
 
     // This is the simulated felt based on the slip
-    Vector2 slipForce = fore.product(foreEffective * foreSlip / dt).add(side.product(sideEffective * sideSlip / dt));
+    Vector2 slipForce = forward.product(foreEffective * foreSlip / dt).add(side.product(sideEffective * sideSlip / dt));
 
     // If the static force could overcome the force, that means static is in play
     // Otherwise, the wheel must slip and therefore kinetic is in play

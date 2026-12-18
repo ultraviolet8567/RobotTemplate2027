@@ -211,7 +211,7 @@ public class Constants {
     public static final MomentOfInertia kMK5NDriveMOI = KilogramSquareMeters.of(1);
     public static final MomentOfInertia kMK5NTurnMOI = KilogramSquareMeters.of(1);
 
-    public static final MomentOfInertia kMK4NDriveMOI = KilogramSquareMeters.of(0.0005);
+    public static final MomentOfInertia kMK4NDriveMOI = KilogramSquareMeters.of(0.0004);
     public static final MomentOfInertia kMK4NTurnMOI = KilogramSquareMeters.of(0.004);
 
     public static final double[] kDriveGearRatios = kMK4NDriveGearRatios;
@@ -233,7 +233,7 @@ public class Constants {
 
     // public static final SwerveModuleGains kSparkMaxGains =
     //     new SwerveModuleGains(
-    //         new PIDConstants(0.3, 0.0001, 0.1),
+    //         new PIDConstants(0.3, 0.0001, 0),
     //         new PIDConstants(0.0001, 0.0000005, 0.0001),
     //         0.00215,
     //         new PIDConstants(2, 0.00005, 1));

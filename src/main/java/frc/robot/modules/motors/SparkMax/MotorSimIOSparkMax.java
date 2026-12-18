@@ -34,9 +34,9 @@ public class MotorSimIOSparkMax implements MotorSimIO {
   public void update() {
     double dt = RobotConstants.kPhysicsPeriod.in(Seconds);
     double battery = RobotConstants.kNominalVoltage.in(Volts);
-    double dutyVoltage = realMotor.get() * battery;
+    double voltage = simMotor.getAppliedOutput() * battery;
 
-    plant.setInputVoltage(dutyVoltage - load);
+    plant.setInputVoltage(voltage - load);
     plant.update(dt);
 
     simMotor.iterate(
@@ -93,5 +93,22 @@ public class MotorSimIOSparkMax implements MotorSimIO {
   @Override
   public double getVelocity() {
     return simMotor.getVelocity();
+  }
+
+  @Override
+  public double getTorque() {
+    DCMotor gearbox = plant.getGearbox().withReduction(plant.getGearing());
+
+    double voltage = simMotor.getAppliedOutput() * RobotConstants.kNominalVoltage.in(Volts);
+    double current = gearbox.getCurrent(plant.getAngularVelocity(), voltage);
+    return gearbox.getTorque(current);
+  }
+
+  @Override
+  public double getForwardVelocity() {
+    // Gets the velocity stepped forward in time by one simstep (dt)
+    double dt = RobotConstants.kPhysicsPeriod.in(Seconds);
+    double velocity = plant.getAngularVelocity() + getTorque() * dt / plant.getJ();
+    return Units.radiansPerSecondToRotationsPerMinute(velocity);
   }
 }

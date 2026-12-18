@@ -3,7 +3,6 @@ package frc.robot.simulation.bodies;
 import static org.wpilib.units.Units.KilogramSquareMeters;
 import static org.wpilib.units.Units.Kilograms;
 import static org.wpilib.units.Units.Meters;
-import static org.wpilib.units.Units.MetersPerSecond;
 import static org.wpilib.units.Units.NewtonMeters;
 
 import frc.robot.Constants.DriveConstants;
@@ -21,6 +20,7 @@ import org.dyn4j.geometry.Rectangle;
 import org.dyn4j.geometry.Transform;
 import org.dyn4j.geometry.Vector2;
 import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.util.Units;
 
 public class RobotBody extends FieldBody {
   private final Swerve swerve;
@@ -46,6 +46,8 @@ public class RobotBody extends FieldBody {
 
     for (int i = 0; i < 4; i++) {
       SwerveModule module = modules[i];
+      MotorSimIO driveMotor = (MotorSimIO) module.io.getDriveMotor();
+      MotorSimIO turnMotor = (MotorSimIO) module.io.getTurnMotor();
 
       // Swerve modules are NOT centered on the robot, meaning they provide force AND torque
       // This means the force needs to be applied at an offset from the center
@@ -61,22 +63,14 @@ public class RobotBody extends FieldBody {
       double turnAngle = module.getRotation().getRadians();
       Vector2 forward = new Vector2(transform.getRotationAngle() + turnAngle);
 
-      double driveVelocity = module.getVelocity().in(MetersPerSecond);
+      double driveVelocity = Units.rotationsPerMinuteToRadiansPerSecond(driveMotor.getForwardVelocity());
+      driveVelocity *= SwerveModuleConstants.kWheelDiameter.in(Meters) / 2;
 
-      // This WILL throw an error if the motor entered is not a Sim motor
       Force wheelForce = SimulationHelper.calculateWheelForce(driveVelocity, forward, velocity, offset);
-
-      // if (i == 0) {
-      //   System.out.println(wheelForce.getForce().getMagnitude());
-      // }
-
       applyForce(wheelForce.getForce(), position);
 
       double torque = wheelForce.getForce().getMagnitude() * SwerveModuleConstants.kWheelDiameter.in(Meters) / 2;
       Vector2 forceDirection = wheelForce.getForce().getNormalized();
-
-      MotorSimIO driveMotor = (MotorSimIO) module.io.getDriveMotor();
-      MotorSimIO turnMotor = (MotorSimIO) module.io.getTurnMotor();
 
       driveMotor.setLoad(NewtonMeters.of(torque * forward.dot(forceDirection)));
 

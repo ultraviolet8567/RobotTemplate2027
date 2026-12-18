@@ -170,4 +170,9 @@ public class SwerveModuleIOTalonFX implements SwerveModuleIO {
     Angle position = driveMotor.getPosition().getValue();
     return Meters.of(position.in(Rotations) * preset.distancePerRotation.in(Meters));
   }
+
+  @Override
+  public SwerveModulePreset getPreset() {
+    return preset;
+  }
 }
