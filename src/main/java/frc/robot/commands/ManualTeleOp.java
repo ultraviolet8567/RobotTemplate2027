@@ -15,6 +15,7 @@ import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Trigger;
 import org.wpilib.command3.button.CommandXboxController;
+import org.wpilib.framework.RobotBase;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
@@ -127,6 +128,15 @@ public class ManualTeleOp implements CustomCommand {
             && MathHelper.chassisVelocity(swerve.getChassisVelocities())
                     .compareTo(SwerveModuleConstants.kMaxResistanceThreshold)
                 < 0;
+
+    if (hold && RobotBase.isSimulation()) {
+      for (var wheel : swerve.getVelocities()) {
+        if (Math.abs(wheel.velocity) >= 0.004) {
+          hold = false;
+          break;
+        }
+      }
+    }
 
     Logger.recordOutput("Control/Hold?", hold);
     Logger.recordOutput("Control/DriveSpeed", driveVelocity);

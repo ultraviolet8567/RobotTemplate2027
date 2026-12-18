@@ -3,6 +3,8 @@ package frc.robot.modules.motors.SparkMax;
 import static org.wpilib.units.Units.Seconds;
 import static org.wpilib.units.Units.Volts;
 
+import org.wpilib.driverstation.RobotState;
+
 import com.revrobotics.sim.SparkMaxSim;
 import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.config.SparkMaxConfig;
@@ -21,6 +23,9 @@ public class MotorSimIOSparkMax implements MotorSimIO {
   private final SparkMaxSim simMotor;
   private final DCMotorSim plant;
 
+  private final DCMotor gearbox;
+  private final double currentLimit;
+
   private double load = 0;
 
   public MotorSimIOSparkMax(
@@ -28,13 +33,31 @@ public class MotorSimIOSparkMax implements MotorSimIO {
     realMotor = new MotorIOSparkMax(port, id, config);
     simMotor = new SparkMaxSim(realMotor.motor, motor);
     plant = MotorHelper.getMotorSim(motor, gearing, momentInertia);
+
+    gearbox = motor.withReduction(gearing);
+    currentLimit = realMotor.motor.configAccessor.getSmartCurrentLimit();
+  }
+
+  private double getOutputTorque() {
+    double voltage = RobotState.isEnabled() ? simMotor.getAppliedOutput() * RobotConstants.kNominalVoltage.in(Volts) : 0;
+
+    double current = gearbox.getCurrent(plant.getAngularVelocity(), voltage);
+
+    if (currentLimit > 0) current = Math.clamp(current, -currentLimit, currentLimit);
+
+    return gearbox.getTorque(current);
+  }
+
+  @Override
+  public double getFreeAngularVelocity(double dt) {
+    return plant.getAngularVelocity() + getOutputTorque() * dt / plant.getJ();
   }
 
   @Override
   public void update() {
     double dt = RobotConstants.kPhysicsPeriod.in(Seconds);
     double battery = RobotConstants.kNominalVoltage.in(Volts);
-    double dutyVoltage = realMotor.get() * battery;
+    double dutyVoltage = gearbox.getVoltage(getOutputTorque(), plant.getAngularVelocity());
 
     plant.setInputVoltage(dutyVoltage - load);
     plant.update(dt);

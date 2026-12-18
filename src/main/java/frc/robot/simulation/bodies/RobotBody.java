@@ -60,8 +60,10 @@ public class RobotBody extends FieldBody {
 
       double turnAngle = module.getRotation().getRadians();
       Vector2 forward = new Vector2(transform.getRotationAngle() + turnAngle);
+      
+      MotorSimIO driveMotor = (MotorSimIO) module.io.getDriveMotor();
 
-      double driveVelocity = module.getVelocity().in(MetersPerSecond);
+      double driveVelocity = driveMotor.getFreeAngularVelocity(dt) * SwerveModuleConstants.kWheelDiameter.in(Meters) / 2;
 
       // This WILL throw an error if the motor entered is not a Sim motor
       Force wheelForce = SimulationHelper.calculateWheelForce(driveVelocity, forward, velocity, offset);
@@ -75,7 +77,6 @@ public class RobotBody extends FieldBody {
       double torque = wheelForce.getForce().getMagnitude() * SwerveModuleConstants.kWheelDiameter.in(Meters) / 2;
       Vector2 forceDirection = wheelForce.getForce().getNormalized();
 
-      MotorSimIO driveMotor = (MotorSimIO) module.io.getDriveMotor();
       MotorSimIO turnMotor = (MotorSimIO) module.io.getTurnMotor();
 
       driveMotor.setLoad(NewtonMeters.of(torque * forward.dot(forceDirection)));

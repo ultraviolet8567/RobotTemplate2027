@@ -30,9 +30,9 @@ public class SwerveModule implements Mechanism {
   }
 
   public void periodic() {
-    if (MathHelper.atAngle(getRotation(), getAbsoluteRotation(), SwerveModuleConstants.kAllowedTurnError)) {
-      resetEncoder();
-    }
+    // if (MathHelper.atAngle(getRotation(), getAbsoluteRotation(), SwerveModuleConstants.kAllowedTurnError)) {
+    //   resetEncoder();
+    // }
     setRotation(targetRotation);
 
     Logger.recordOutputMeasure("Swerve/Modules/" + io.getName() + "/TargetPosition", targetPosition);
@@ -40,11 +40,7 @@ public class SwerveModule implements Mechanism {
   }
 
   public void setRotation(Rotation2d rotation) {
-    if (MathHelper.atAngle(getRotation(), rotation, SwerveModuleConstants.kAllowedTurnError)) {
-      io.stopTurn();
-    } else {
-      io.setRotation(rotation);
-    }
+    io.setRotation(rotation);
   }
 
   public void setVelocity(LinearVelocity velocity) {

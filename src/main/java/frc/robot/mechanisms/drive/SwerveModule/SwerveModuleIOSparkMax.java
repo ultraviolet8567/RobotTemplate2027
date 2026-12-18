@@ -69,6 +69,14 @@ public class SwerveModuleIOSparkMax implements SwerveModuleIO {
       driveMotor = new MotorIOSparkMax(CANPort.CAN_S2, preset.drivePort, driveConfig);
       turnMotor = new MotorIOSparkMax(CANPort.CAN_S2, preset.turnPort, turnConfig);
     } else {
+      var gains = SwerveModuleConstants.kSparkMaxGains;
+
+      driveConfig.closedLoop.d(gains.drive().kD / 1000.0, ClosedLoopSlot.kSlot0);
+
+      driveConfig.closedLoop.d(gains.lock().kD / 1000.0, ClosedLoopSlot.kSlot1);
+
+      driveConfig.closedLoop.d(gains.turn().kD / 1000.0, ClosedLoopSlot.kSlot0);
+
       driveMotor =
           new MotorSimIOSparkMax(
               CANPort.CAN_S2,
